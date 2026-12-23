@@ -1,7 +1,7 @@
 // 사이트 설정 – 이 파일만 고치면 됩니다.
 window.APP_CONFIG = {
   // Apps Script 웹 앱 URL (…/exec). 비워 두면 「미리 보기 모드」로, 이 기기 안에만 저장됩니다.
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbyKDLgq8KX9LIxRyna5DfE3b6y_f2Emu3ZAKEhqiuiXXV4Rkz9VFY_bZ81LlR95CVqs/exec',
 
   // 수업 정보 (첫 화면에 표시)
   LESSON: {
