@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2314213D%22/%3E%3Cpath d=%22M11 6v13h10V6%22 stroke=%22%23D9873F%22 stroke-width=%223%22 fill=%22none%22/%3E%3Crect x=%226%22 y=%2221%22 width=%2220%22 height=%224%22 rx=%221%22 fill=%22%23C8423B%22/%3E%3C/svg%3E">
+<title>결과 함께 보기 · 전기 그네 실험</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 20px; }
+  .tools select { width: auto; min-width: 110px; }
+  .tools .count { font-weight: 700; margin-left: 4px; }
+  .tools .upd { font-size: 14px; color: var(--soft); margin-left: auto; }
+  .tools label.auto { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--soft); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--soft); margin: 0 0 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-family: 'Noto Sans KR', sans-serif; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.5;
+    padding: 8px 12px; border-radius: 10px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .12s; z-index: 5;
+  }
+  .tip.on { opacity: 1; }
+  .hit { cursor: default; }
+  .empty { padding: 28px; text-align: center; color: var(--soft); background: #FBFAF6; border-radius: 12px; }
+
+  .tablewrap { overflow-x: auto; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: center; white-space: nowrap; }
+  table.t th { background: #F1EFE8; font-weight: 700; }
+  table.t td:first-child, table.t th:first-child { text-align: left; }
+  .dir-in { color: #1A5FAE; font-weight: 700; } .dir-out { color: #B24A12; font-weight: 700; } .dir-none { color: var(--soft); }
+  .miss { color: #B8B3A6; }
+
+  .qtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+  .qtabs button { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  .qtabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .qtext { font-weight: 700; margin: 0 0 14px; }
+  .answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ans { background: #FBFAF6; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .ans b { display: block; font-size: 13px; color: var(--cur); margin-bottom: 4px; }
+  .ans p { margin: 0; white-space: pre-wrap; }
+  details summary { cursor: pointer; font-weight: 700; }
+
+  /* 슬라이드 안에 끼워 넣을 때 */
+  body.embed { background: transparent; font-size: 22px; }
+  body.embed main { max-width: none; padding: 0; }
+  body.embed .hide-embed { display: none !important; }
+  body.embed .card { margin-bottom: 18px; padding: 20px 26px; }
+  body.embed h2 { font-size: 30px; }
+  body.embed .legend { font-size: 20px; }
+  body.embed .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hide-embed">
+    <p class="eyebrow">결과 공유</p>
+    <h1>우리 반 실험 결과</h1>
+    <p class="lead" style="margin-bottom:20px;">모둠이 저장한 보고서를 모아 그래프로 보여 줘요. 예측과 다른 결과가 나온 모둠은 무엇이 달랐는지 함께 살펴봐요.</p>
+    <div id="mode"></div>
+    <div class="tools">
+      <select id="cls" aria-label="반"></select>
+      <button class="btn" id="reload">새로고침</button>
+      <label class="auto"><input type="checkbox" id="auto" checked> 20초마다 자동으로</label>
+      <span class="count" id="count"></span>
+      <span class="upd" id="upd"></span>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>실험별 움직인 방향</h2>
+      <p class="small hide-embed" style="margin:0 0 12px;">막대 하나가 실험 하나예요. 칸마다 그 방향으로 움직인 모둠 수, 오른쪽은 예측이 맞은 모둠 수예요.</p>
+      <div class="legend"><span><i style="background:var(--in)"></i>말굽자석 안쪽으로</span><span><i style="background:var(--out)"></i>말굽자석 바깥쪽으로</span><span><i style="background:var(--none)"></i>움직이지 않음</span></div>
+      <div class="chart" id="c-dir"></div>
+    </div>
+    <div class="card">
+      <h2>실험별 움직인 거리</h2>
+      <p class="small hide-embed" style="margin:0 0 12px;">점 하나가 모둠 하나예요. 가운데 0에서 멀수록 많이 움직였어요. 오른쪽은 거리의 평균이에요.</p>
+      <div class="legend"><span><i style="background:var(--in);border-radius:50%"></i>안쪽으로</span><span><i style="background:var(--out);border-radius:50%"></i>바깥쪽으로</span><span><i style="background:var(--none);border-radius:50%"></i>움직이지 않음</span></div>
+      <div class="chart" id="c-dist"></div>
+    </div>
+  </div>
+
+  <div class="card hide-embed">
+    <details id="tdet"><summary>모둠별 결과 표로 보기</summary><div class="tablewrap" style="margin-top:14px;" id="table"></div></details>
+  </div>
+
+  <div class="card hide-embed">
+    <h2>확인 문제 정답률</h2>
+    <p class="small" style="margin:0 0 12px;">확인 문제에 답한 모둠 가운데 맞힌 모둠의 비율이에요.</p>
+    <div class="chart" id="c-quiz"></div>
+  </div>
+
+  <div class="card hide-embed">
+    <h2>추리 답 모아 보기</h2>
+    <div class="qtabs" role="tablist" id="qtabs"></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="answers" id="answers"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="assets/api.js"></script>
+<script>
+const C = window.APP_CONFIG;
+const q = new URLSearchParams(location.search);
+const EMBED = q.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed'); else renderTopbar('results.html');
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const EXPS = ['실험 1', '실험 2', '실험 3', '실험 4', '실험 5'];
+const EXP_SUB = ['전류 흐르게', '전류 방향 반대로', '자석 극 반대로', '전류 세게', '네오디뮴 자석'];
+const DIRK = [['안쪽', 'var(--in)', '안쪽으로'], ['바깥쪽', 'var(--out)', '바깥쪽으로'], ['움직이지 않음', 'var(--none)', '움직이지 않음']];
+const QUIZ_ANSWER = ['○', '×', '○', '×'];
+const QUIZ = ['자기장 속 코일에 전류가 흐르면 힘을 받는다 (○)', '전류 방향을 바꿔도 힘의 방향은 그대로다 (×)', '자기장이 셀수록 힘이 커진다 (○)', '전류를 세게 하면 힘이 작아진다 (×)'];
+const REASON = [
+  '추리 1. 실험 1에서 전기 그네가 움직인 까닭은?',
+  '추리 2. 그네가 움직이는 방향을 바꾸는 요인 두 가지',
+  '추리 3. 전류의 방향과 자석의 극을 둘 다 바꾸면?',
+  '추리 4. 그네가 움직이는 크기를 크게 하는 요인 두 가지',
+  '추리 5. 실험 5에서 전류를 실험 4와 같게 맞춘 까닭',
+  '추리 6. 전동기 속 코일이 계속 돌아가는 까닭',
+];
+const grpNo = (g) => parseInt(g, 10) || 99;
+let data = [];
+let fs = EMBED ? 1.35 : 1; // 글자 크기 배율
+
+// ---- 툴팁
+function tipFor(box) {
+  let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); }
+  return t;
+}
+function bindTips(box) {
+  const t = tipFor(box);
+  box.querySelectorAll('[data-tip]').forEach((el) => {
+    const show = () => {
+      const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      t.innerHTML = el.getAttribute('data-tip'); t.style.left = (r.left + r.width / 2 - b.left) + 'px'; t.style.top = (r.top - b.top) + 'px'; t.classList.add('on');
+    };
+    el.addEventListener('mouseenter', show); el.addEventListener('focus', show);
+    el.addEventListener('mouseleave', () => t.classList.remove('on')); el.addEventListener('blur', () => t.classList.remove('on'));
+  });
+}
+const W = (box) => Math.max(300, box.clientWidth);
+
+// ---- 1. 방향: 모둠 수 막대
+function drawDir() {
+  const box = $('c-dir');
+  const n = data.length;
+  if (!n) { box.innerHTML = '<div class="empty">아직 저장된 결과가 없어요.</div>'; return; }
+  const w = W(box), L = 110 * fs, R = 112 * fs, rowH = 46 * fs, barH = 28 * fs, top = 4, F = 14 * fs;
+  const h = top + rowH * 5 + 26 * fs;
+  const pw = w - L - R, unit = pw / n;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="실험별 움직인 방향, 모둠 수">';
+  // 눈금
+  const step = n > 10 ? 5 : n > 5 ? 2 : 1;
+  for (let k = 0; k <= n; k += step) { const x = L + k * unit; s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (top + rowH * 5) + '" stroke="#ECEAE3"/><text x="' + x + '" y="' + (top + rowH * 5 + 18 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="middle" fill="#8A8F98">' + k + '</text>'; }
+  s += '<text x="' + (L + pw) + '" y="' + (top + rowH * 5 + 18 * fs) + '" dx="' + (8 * fs) + '" font-size="' + (12 * fs) + '" fill="#8A8F98">모둠</text>';
+  EXPS.forEach((ex, i) => {
+    const y = top + i * rowH + (rowH - barH) / 2;
+    s += '<text x="0" y="' + (y + barH / 2 - 2 * fs) + '" font-size="' + F + '" font-weight="700" fill="#14213D" dominant-baseline="middle">' + ex + '</text>';
+    s += '<text x="0" y="' + (y + barH / 2 + 13 * fs) + '" font-size="' + (11 * fs) + '" fill="#4A5568" dominant-baseline="middle">' + EXP_SUB[i] + '</text>';
+    let x = L;
+    DIRK.forEach(([k, col, label]) => {
+      const gs = data.filter((r) => r.dir && r.dir[i] === k).map((r) => r.grp).sort((a, b) => grpNo(a) - grpNo(b));
+      if (!gs.length) return;
+      const bw = gs.length * unit;
+      const ww = Math.max(1, bw - 2);
+      s += '<g class="hit" tabindex="0" data-tip="<b>' + ex + ' · ' + label + ' ' + gs.length + '모둠</b><br>' + esc(gs.join(', ')) + '">' +
+        '<rect x="' + x + '" y="' + y + '" width="' + ww + '" height="' + barH + '" rx="4" fill="' + col + '"/>' +
+        (ww > 22 * fs ? '<text x="' + (x + ww / 2) + '" y="' + (y + barH / 2) + '" font-size="' + (14 * fs) + '" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="' + (k === '안쪽' ? '#fff' : '#14213D') + '">' + gs.length + '</text>' : '') + '</g>';
+      x += bw;
+    });
+    const answered = data.filter((r) => r.same && r.same[i]).length;
+    const ok = data.filter((r) => r.same && r.same[i] === '같다').length;
+    if (answered) s += '<text x="' + (w - 2) + '" y="' + (y + barH / 2) + '" font-size="' + (13 * fs) + '" text-anchor="end" dominant-baseline="central" fill="#4A5568"><tspan font-weight="700" fill="#14213D">' + ok + '/' + answered + '</tspan> 예측 일치</text>';
+    const none = n - data.filter((r) => r.dir && r.dir[i]).length;
+    if (none === n) s += '<text x="' + (L + 6) + '" y="' + (y + barH / 2) + '" font-size="' + (13 * fs) + '" dominant-baseline="central" fill="#A0A6B0">아직 기록 없음</text>';
+  });
+  box.innerHTML = s + '</svg>';
+  bindTips(box);
+}
+
+// ---- 2. 거리: 점 그래프 (가운데 0, 오른쪽 안쪽 / 왼쪽 바깥쪽)
+function drawDist() {
+  const box = $('c-dist');
+  const pts = [];
+  data.forEach((r) => (r.dir || []).forEach((d, i) => {
+    const v = Number(r.dist && r.dist[i]);
+    if (!d || r.dist[i] === '' || r.dist[i] == null || isNaN(v)) return;
+    pts.push({ i, g: r.grp, d, v, sx: d === '안쪽' ? v : d === '바깥쪽' ? -v : 0 });
+  }));
+  if (!pts.length) { box.innerHTML = '<div class="empty">아직 기록된 거리가 없어요.</div>'; return; }
+  const w = W(box), L = 110 * fs, R = 86 * fs, rowH = 46 * fs, top = 22 * fs, F = 14 * fs;
+  const h = top + rowH * 5 + 26 * fs;
+  const max = Math.max(2, Math.ceil(Math.max(...pts.map((p) => Math.abs(p.sx)))));
+  const pw = w - L - R, cx = L + pw / 2, sc = (pw / 2 - 10) / max;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="실험별 움직인 거리">';
+  s += '<text x="' + (L + 4) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" fill="#4A5568">◀ 바깥쪽</text><text x="' + (L + pw - 4) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="end" fill="#4A5568">안쪽 ▶</text>';
+  s += '<text x="' + (w - 2) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="end" fill="#4A5568">평균 거리</text>';
+  const step = max > 8 ? 2 : 1;
+  for (let k = -max; k <= max; k += step) {
+    const x = cx + k * sc;
+    s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (top + rowH * 5) + '" stroke="' + (k === 0 ? '#8A8F98' : '#ECEAE3') + '" stroke-width="' + (k === 0 ? 1.5 : 1) + '"/>';
+    s += '<text x="' + x + '" y="' + (top + rowH * 5 + 18 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="middle" fill="#8A8F98">' + Math.abs(k) + '</text>';
+  }
+  s += '<text x="' + (L + pw) + '" y="' + (top + rowH * 5 + 18 * fs) + '" dx="' + (10 * fs) + '" font-size="' + (12 * fs) + '" fill="#8A8F98">cm</text>';
+  EXPS.forEach((ex, i) => {
+    const yc = top + i * rowH + rowH / 2;
+    s += '<text x="0" y="' + (yc - 2 * fs) + '" font-size="' + F + '" font-weight="700" fill="#14213D" dominant-baseline="middle">' + ex + '</text>';
+    s += '<text x="0" y="' + (yc + 13 * fs) + '" font-size="' + (11 * fs) + '" fill="#4A5568" dominant-baseline="middle">' + EXP_SUB[i] + '</text>';
+    const row = pts.filter((p) => p.i === i).sort((a, b) => a.sx - b.sx);
+    // 겹치는 점은 위아래로 살짝 비켜 놓기
+    const placed = [];
+    row.forEach((p) => {
+      const x = cx + p.sx * sc;
+      let k = 0; while (placed.some((q) => Math.abs(q.x - x) < 15 * fs && q.k === k)) k = k <= 0 ? -k + 1 : -k;
+      placed.push({ x, k });
+      const y = yc + k * 9 * fs;
+      const col = p.d === '안쪽' ? 'var(--in)' : p.d === '바깥쪽' ? 'var(--out)' : 'var(--none)';
+      s += '<g class="hit" tabindex="0" data-tip="<b>' + esc(p.g) + '</b> · ' + ex + '<br>' + (p.d === '움직이지 않음' ? '움직이지 않음' : p.d + '으로 ' + p.v + ' cm') + '">' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + (14 * fs) + '" fill="transparent"/>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + (6.5 * fs) + '" fill="' + col + '" stroke="#fff" stroke-width="2"/></g>';
+    });
+    if (row.length) {
+      const avg = row.reduce((a, p) => a + p.v, 0) / row.length;
+      s += '<text x="' + (w - 2) + '" y="' + yc + '" font-size="' + (14 * fs) + '" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#14213D">' + avg.toFixed(1) + ' cm</text>';
+    } else {
+      s += '<text x="' + (L + 6) + '" y="' + yc + '" font-size="' + (13 * fs) + '" dominant-baseline="central" fill="#A0A6B0">아직 기록 없음</text>';
+    }
+  });
+  box.innerHTML = s + '</svg>';
+  bindTips(box);
+}
+
+// ---- 3. 확인 문제 정답률
+function drawQuiz() {
+  const box = $('c-quiz');
+  const ans = data.filter((r) => (r.quiz || []).some(Boolean));
+  if (!ans.length) { box.innerHTML = '<div class="empty">아직 확인 문제에 답한 모둠이 없어요.</div>'; return; }
+  const w = W(box), L = Math.min(380, w * 0.48), R = 80, rowH = 38, barH = 20, h = rowH * 4 + 4;
+  const pw = w - L - R;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="확인 문제 정답률">';
+  QUIZ.forEach((qq, i) => {
+    const got = ans.filter((r) => r.quiz[i]);
+    const ok = got.filter((r) => r.quiz[i] === QUIZ_ANSWER[i]);
+    const pct = got.length ? ok.length / got.length : 0;
+    const y = i * rowH + (rowH - barH) / 2;
+    s += '<text x="0" y="' + (y + barH / 2) + '" font-size="14" fill="#14213D" dominant-baseline="central">' + (i + 1) + '. ' + esc(qq) + '</text>';
+    s += '<rect x="' + L + '" y="' + y + '" width="' + pw + '" height="' + barH + '" rx="4" fill="#F1EFE8"/>';
+    const wrong = got.filter((r) => r.quiz[i] !== QUIZ_ANSWER[i]).map((r) => r.grp);
+    s += '<g class="hit" tabindex="0" data-tip="<b>' + ok.length + '/' + got.length + '모둠 정답</b>' + (wrong.length ? '<br>다시 볼 모둠: ' + esc(wrong.join(', ')) : '') + '">' +
+      (pct > 0 ? '<rect x="' + L + '" y="' + y + '" width="' + Math.max(4, pw * pct) + '" height="' + barH + '" rx="4" fill="#14213D"/>' : '') +
+      '<rect x="' + L + '" y="' + (y - 6) + '" width="' + pw + '" height="' + (barH + 12) + '" fill="transparent"/></g>';
+    s += '<text x="' + (w - 2) + '" y="' + (y + barH / 2) + '" font-size="14" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#14213D">' + Math.round(pct * 100) + '%</text>';
+  });
+  box.innerHTML = s + '</svg>';
+  bindTips(box);
+}
+
+// ---- 표
+function drawTable() {
+  if (!data.length) { $('table').innerHTML = '<div class="empty">아직 저장된 결과가 없어요.</div>'; return; }
+  const cell = (r, i) => {
+    const d = r.dir && r.dir[i], v = r.dist && r.dist[i];
+    if (!d) return '<td class="miss">–</td>';
+    const cls = d === '안쪽' ? 'dir-in' : d === '바깥쪽' ? 'dir-out' : 'dir-none';
+    const arrow = d === '안쪽' ? '안쪽 ▶' : d === '바깥쪽' ? '◀ 바깥쪽' : '정지';
+    return '<td><span class="' + cls + '">' + arrow + '</span>' + (v !== '' && v != null && d !== '움직이지 않음' ? ' ' + v + ' cm' : '') + (r.same && r.same[i] === '다르다' ? ' <span title="예측과 다름">≠</span>' : '') + '</td>';
+  };
+  $('table').innerHTML = '<table class="t"><thead><tr><th>모둠</th>' + EXPS.map((e) => '<th>' + e + '</th>').join('') + '<th>전류 4 / 5</th><th>상태</th></tr></thead><tbody>' +
+    data.map((r) => '<tr><td><b>' + esc(r.grp) + '</b></td>' + EXPS.map((_, i) => cell(r, i)).join('') +
+      '<td>' + (r.amp4 !== '' && r.amp4 != null ? r.amp4 : '–') + ' / ' + (r.amp5 !== '' && r.amp5 != null ? r.amp5 : '–') + ' A</td><td>' + esc(r.status || '작성 중') + '</td></tr>').join('') +
+    '</tbody></table><p class="small" style="margin:8px 0 0;">≠ 표시는 예측과 결과가 달랐던 실험이에요.</p>';
+}
+
+// ---- 추리 답
+let qi = 0;
+function drawAnswers() {
+  $('qtabs').innerHTML = REASON.map((_, i) => '<button role="tab" aria-selected="' + (i === qi) + '" data-i="' + i + '">추리 ' + (i + 1) + '</button>').join('');
+  $('qtext').textContent = REASON[qi];
+  const list = data.filter((r) => r.reason && r.reason[qi]);
+  $('answers').innerHTML = list.length ? list.map((r) => '<div class="ans"><b>' + esc(r.grp) + '</b><p>' + esc(r.reason[qi]) + '</p></div>').join('')
+    : '<div class="empty" style="grid-column:1/-1;">아직 이 질문에 답한 모둠이 없어요.</div>';
+}
+$('qtabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { qi = +b.dataset.i; drawAnswers(); } });
+
+function drawAll() { drawDir(); drawDist(); if (!EMBED) { drawTable(); drawQuiz(); drawAnswers(); } }
+
+// ---- 불러오기
+let cls = q.get('cls') || C.DEFAULT_CLASS || C.CLASSES[0];
+async function load() {
+  try {
+    const list = await API.results(cls);
+    data = (list || []).slice().sort((a, b) => grpNo(a.grp) - grpNo(b.grp));
+    if (!EMBED) {
+      const sub = data.filter((r) => r.status === '제출').length;
+      $('count').textContent = data.length + '모둠 저장' + (sub ? ' · ' + sub + '모둠 제출' : '');
+      $('upd').textContent = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) + ' 기준';
+    }
+    drawAll();
+  } catch (err) {
+    if (!EMBED) toast('결과를 불러오지 못했어요: ' + err.message, true);
+  }
+}
+if (!EMBED) {
+  $('cls').innerHTML = C.CLASSES.map((c) => '<option' + (c === cls ? ' selected' : '') + '>' + c + '</option>').join('');
+  $('cls').onchange = () => { cls = $('cls').value; load(); };
+  $('reload').onclick = load;
+  if (!API.live) {
+    $('mode').innerHTML = '<div class="banner"><b>미리 보기 모드</b> – 서버가 연결되지 않아 이 기기에 저장된 보고서만 보여요. ' +
+      '<button class="btn" id="demo" style="padding:4px 12px;margin-left:6px;">예시 자료 넣기</button> <button class="btn" id="democlr" style="padding:4px 12px;">지우기</button></div>';
+    $('demo').onclick = () => { API.demoFill(cls); load(); };
+    $('democlr').onclick = () => { API.demoClear(); load(); };
+  }
+}
+let timer = setInterval(() => { if (EMBED || $('auto').checked) load(); }, EMBED ? 15000 : 20000);
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAll, 120); });
+load();
+</script>
+</body>
+</html>

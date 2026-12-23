@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+:root {
+  color-scheme: light;
+  --paper: #F7F6F1;
+  --card: #FFFFFF;
+  --ink: #14213D;
+  --soft: #4A5568;
+  --mute: #8A8F98;
+  --line: #D8D4C8;
+  --cur: #D9622B;
+  --cur-soft: #FBEBE2;
+  --north: #C8423B;
+  --south: #2F6FB3;
+  --ok: #1E7B45;
+  --warn: #9A5B00;
+  /* chart series (validated reference slots 1, 2 + neutral) */
+  --in: #257de0;
+  --out: #f47230;
+  --none: #A3A8B0;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px clamp(16px, 4vw, 48px);
+  background: var(--ink); color: var(--paper);
+}
+.topbar .home { text-decoration: none; font-weight: 900; letter-spacing: -0.3px; display: flex; align-items: center; gap: 10px; }
+.topbar .home .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--cur); }
+.topbar nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+.topbar nav a {
+  text-decoration: none; font-size: 15px; font-weight: 500;
+  padding: 6px 14px; border-radius: 999px; color: #C9D3E3;
+}
+.topbar nav a:hover { background: #22325A; color: #fff; }
+.topbar nav a[aria-current="page"] { background: var(--cur); color: #fff; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 48px) 120px; }
+h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 900; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.5px; }
+h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -0.3px; }
+h3 { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--cur); letter-spacing: 1.5px; margin: 0 0 6px; }
+.lead { color: var(--soft); font-size: 18px; margin: 0; }
+.small { font-size: 14px; color: var(--soft); }
+
+.card {
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+  padding: 24px; margin: 0 0 20px;
+}
+.card > .hint { margin: 0 0 16px; color: var(--soft); font-size: 15px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1.5px solid var(--ink); background: var(--card); color: var(--ink);
+  border-radius: 12px; padding: 10px 18px; font-weight: 700; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: #EFEDE6; }
+.btn.primary { background: var(--cur); border-color: var(--cur); color: #fff; }
+.btn.primary:hover { background: #C2541F; }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #F2B694; outline-offset: 2px;
+}
+
+label.field { display: block; font-weight: 700; margin: 0 0 6px; }
+input[type=text], input[type=number], input[type=password], select, textarea {
+  width: 100%; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  padding: 10px 12px; font-size: 17px;
+}
+textarea { min-height: 88px; resize: vertical; line-height: 1.55; }
+select { appearance: auto; }
+
+.banner {
+  border-radius: 12px; padding: 12px 16px; margin: 0 0 20px; font-size: 15px;
+  background: #FFF6E0; border: 1.5px solid #F0D48A; color: #5C4300;
+}
+.banner.info { background: #E9F1FB; border-color: #B7CDEB; color: #1B3B63; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px;
+  font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; z-index: 50; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast.err { background: #A1271F; }
+
+@media (max-width: 640px) {
+  .topbar nav a { padding: 6px 10px; font-size: 14px; }
+}

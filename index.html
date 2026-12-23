@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2314213D%22/%3E%3Cpath d=%22M11 6v13h10V6%22 stroke=%22%23D9873F%22 stroke-width=%223%22 fill=%22none%22/%3E%3Crect x=%226%22 y=%2221%22 width=%2220%22 height=%224%22 rx=%221%22 fill=%22%23C8423B%22/%3E%3C/svg%3E">
+<title>전기 그네 실험 · 공개수업</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  .hero { background: var(--ink); color: var(--paper); padding: 48px clamp(16px, 4vw, 48px) 56px; position: relative; overflow: hidden; }
+  .hero-in { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero .eyebrow { color: #F2B694; }
+  .hero h1 { font-size: clamp(38px, 6vw, 64px); margin-bottom: 10px; }
+  .hero .lead { color: #BFD3E6; font-size: clamp(17px, 2vw, 21px); }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .meta span { background: #22325A; border-radius: 999px; padding: 6px 16px; font-size: 15px; font-weight: 500; }
+  .hero svg.deco { position: absolute; right: -40px; top: 10px; width: 420px; opacity: .9; }
+  @media (max-width: 860px) { .hero svg.deco { display: none; } }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: -32px; position: relative; z-index: 2; }
+  .go {
+    display: flex; flex-direction: column; gap: 6px; text-decoration: none;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 22px;
+    transition: transform .15s, box-shadow .15s, border-color .15s; min-height: 180px;
+  }
+  .go:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,33,61,.10); border-color: var(--cur); }
+  .go .n { font-size: 13px; font-weight: 900; color: var(--cur); letter-spacing: 1px; }
+  .go b { font-size: 21px; font-weight: 900; }
+  .go p { margin: 0; color: var(--soft); font-size: 15px; }
+  .go .who { margin-top: auto; font-size: 13px; font-weight: 700; color: var(--mute); }
+
+  .safety { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .safety div { background: var(--cur-soft); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+  .safety b { color: var(--cur); margin-right: 6px; }
+  section.block { margin-top: 36px; }
+  .flow { display: flex; gap: 0; flex-wrap: wrap; margin-top: 12px; }
+  .flow div { flex: 1 1 150px; background: var(--card); border: 1.5px solid var(--line); padding: 12px 14px; margin: 0 -1.5px -1.5px 0; }
+  .flow div:first-child { border-radius: 12px 0 0 12px; } .flow div:last-child { border-radius: 0 12px 12px 0; }
+  .flow b { display: block; font-size: 15px; } .flow span { font-size: 13px; color: var(--soft); }
+  @media (max-width: 700px) { .flow div { border-radius: 0 !important; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">2학년 과학 · 공개수업</p>
+    <h1 id="t">전기 그네 실험</h1>
+    <p class="lead" id="st">자기장 안에서 전류가 흐르는 코일이 받는 힘</p>
+    <div class="meta" id="meta"></div>
+  </div>
+  <svg class="deco" viewBox="0 0 420 300" aria-hidden="true">
+    <rect x="40" y="262" width="340" height="14" rx="4" fill="#33466F"/>
+    <rect x="66" y="40" width="10" height="224" fill="#5A6C92"/><rect x="344" y="40" width="10" height="224" fill="#5A6C92"/>
+    <rect x="60" y="32" width="300" height="12" rx="3" fill="#0B1428" stroke="#5A6C92"/>
+    <g stroke="#D9873F" stroke-width="5" fill="none"><path d="M170 44 V150 H250 V44"/></g>
+    <rect x="150" y="160" width="120" height="22" rx="4" fill="#C8423B"/>
+    <rect x="150" y="214" width="120" height="22" rx="4" fill="#2F6FB3"/>
+    <path d="M270 160 h22 a38 38 0 0 1 0 76 h-22 v-22 h22 a16 16 0 0 0 0 -32 h-22 z" fill="#8A8F98"/>
+    <path d="M196 142 q14 -18 28 0" stroke="#F2B694" stroke-width="3" fill="none"/>
+    <circle cx="300" cy="256" r="7" fill="#C8423B"/><circle cx="322" cy="256" r="7" fill="#1B1B1B" stroke="#5A6C92"/>
+    <rect x="336" y="248" width="20" height="14" rx="3" fill="#D9622B"/>
+  </svg>
+</div>
+
+<main>
+  <div class="grid">
+    <a class="go" href="video.html"><span class="n">1 · 실험 전에</span><b>실험 안내 영상</b><p>준비물, 안전 수칙, 실험 1~5의 과정을 음성 안내와 함께 봐요.</p><span class="who">모둠 · 함께 보기</span></a>
+    <a class="go" href="report.html"><span class="n">2 · 실험하면서</span><b>조별 보고서 쓰기</b><p>예측 → 결과 → 추리 → 확인 문제 → 돌아보기 순서로 모둠이 함께 써요.</p><span class="who">모둠 대표 · 크롬북</span></a>
+    <a class="go" href="results.html"><span class="n">3 · 실험 뒤에</span><b>결과 함께 보기</b><p>모든 모둠의 결과를 그래프로 모아 예측과 비교해요.</p><span class="who">반 전체 · 화면 공유</span></a>
+    <a class="go" href="slides.html"><span class="n">수업 진행</span><b>수업 슬라이드</b><p>도입부터 정리까지 수업 화면. ← → 키로 넘기고 N 키로 메모를 봐요.</p><span class="who">교사용</span></a>
+  </div>
+
+  <section class="block">
+    <h2>오늘의 수업 흐름</h2>
+    <div class="flow">
+      <div><b>도입 5분</b><span>전동기는 왜 돌아갈까?</span></div>
+      <div><b>예측 5분</b><span>보고서 1단계</span></div>
+      <div><b>실험 15분</b><span>실험 1~5, 보고서 2단계</span></div>
+      <div><b>결과 공유 10분</b><span>그래프로 함께 보기, 추리</span></div>
+      <div><b>정리 5분</b><span>확인 문제, 돌아보기, 제출</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>안전 수칙</h2>
+    <div class="safety">
+      <div><b>1</b>받침대의 스위치는 관찰하는 동안만 <strong>3초 이내</strong>로 눌러요. 코일이 뜨거워져요.</div>
+      <div><b>2</b>집게 전선을 바꿀 때는 <strong>스위치에서 손을 뗀 상태</strong>에서 해요.</div>
+      <div><b>3</b>네오디뮴 자석은 <strong>하나씩</strong> 다뤄요. 두 개가 붙으면 손가락이 끼여요.</div>
+      <div><b>4</b>휴대 전화, 카드는 네오디뮴 자석에서 <strong>멀리</strong> 둬요.</div>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="assets/api.js"></script>
+<script>
+  const L = (window.APP_CONFIG || {}).LESSON || {};
+  if (L.title) { document.getElementById('t').textContent = L.title; document.title = L.title + ' · 공개수업'; }
+  if (L.subtitle) document.getElementById('st').textContent = L.subtitle;
+  document.getElementById('meta').innerHTML = [L.when, L.who, L.where].filter(Boolean).map((s) => '<span>' + s + '</span>').join('');
+</script>
+</body>
+</html>

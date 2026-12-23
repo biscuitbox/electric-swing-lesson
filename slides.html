@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>수업 슬라이드 · 전기 그네 실험</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #0B1428; overflow: hidden; font-family: 'Noto Sans KR', sans-serif; }
+#wrap { position: fixed; inset: 0 0 56px 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1920px; height: 1080px; transform-origin: 0 0; flex: none; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+/* deck.css */
+:root{--ink:#14213D;--paper:#F7F6F1;--soft:#4A5568;--cur:#D9622B;--north:#C8423B;--south:#2F6FB3;--line:#D8D4C8;--card:#FFFFFF;}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;}
+section.dark{background:var(--ink);color:var(--paper);}
+.eyebrow{font-size:26px;font-weight:700;color:var(--cur);letter-spacing:2px;margin:0;}
+h1{font-size:96px;font-weight:900;line-height:1.15;margin:24px 0 0;}
+h2{font-size:64px;font-weight:900;line-height:1.2;margin:16px 0 48px;}
+h3{font-size:36px;font-weight:700;line-height:1.3;margin:0 0 16px;}
+p{font-size:32px;line-height:1.55;margin:0;}
+.lead{font-size:36px;color:var(--soft);line-height:1.5;}
+.dark .lead{color:#BFD3E6;}
+.small{font-size:26px;color:var(--soft);}
+.dark .small{color:#BFD3E6;}
+.big-q{font-size:72px;font-weight:900;line-height:1.3;}
+.accent{color:var(--cur);}
+.row{display:flex;gap:40px;}
+.col{display:flex;flex-direction:column;gap:24px;}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:40px;flex:1;}
+.card .num{font-size:28px;font-weight:900;color:var(--cur);margin:0 0 12px;}
+.card p{font-size:30px;color:var(--ink);}
+.card.hl{border-color:var(--cur);border-width:4px;}
+.tag{display:inline-block;font-size:24px;font-weight:700;color:var(--paper);background:var(--cur);border-radius:999px;padding:6px 20px;}
+table{border-collapse:collapse;width:100%;}
+th{font-size:28px;font-weight:700;text-align:left;background:var(--ink);color:var(--paper);padding:18px 24px;}
+td{font-size:28px;padding:18px 24px;border-bottom:2px solid var(--line);background:var(--card);}
+td.blank{color:#A0A6B0;}
+.footer{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--soft);}
+.cover-band{position:absolute;left:0;top:0;width:24px;height:1080px;background:var(--cur);}
+.factor{background:var(--card);border-radius:20px;padding:40px;flex:1;border-top:12px solid var(--cur);}
+.factor.size{border-top-color:var(--south);}
+.factor li{font-size:32px;line-height:1.7;}
+ul{margin:0;padding-left:40px;}
+li{font-size:32px;line-height:1.6;}
+.fragment{opacity:0;}
+.fragment.visible{opacity:1;transition:opacity .4s;}
+.answer{color:var(--cur);font-weight:900;}
+@keyframes rise{from{opacity:0;transform:translateY(24px);}}
+.rise{animation:rise .6s ease-out both;}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}
+
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; display: none; margin: 0; }
+#stage > section.on { display: block; }
+#stage aside { display: none; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: #14213D; color: #F7F6F1; font-size: 15px; box-sizing: border-box; transition: opacity .3s; }
+#bar a { color: #BFD3E6; text-decoration: none; white-space: nowrap; } #bar a:hover { color: #fff; }
+#bar button { background: #1E2E52; color: #F7F6F1; border: 1px solid #33466F; border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+#bar button:hover { background: #33466F; }
+#bar button.nav { background: #D9622B; border-color: #D9622B; font-weight: 700; min-width: 44px; }
+#bar .sp { flex: 1; }
+#bar select { background: #1E2E52; color: #F7F6F1; border: 1px solid #33466F; border-radius: 8px; padding: 6px; font: inherit; max-width: 34vw; }
+#prog { position: fixed; left: 0; bottom: 56px; height: 3px; background: #D9622B; transition: width .3s; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 68px; max-height: 32vh; overflow: auto; background: rgba(247,246,241,.97); color: #14213D;
+  border-radius: 12px; padding: 16px 20px; font-size: 17px; line-height: 1.6; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: none; }
+#notes.on { display: block; }
+#notes b { color: #D9622B; }
+body.full #bar { opacity: 0; } body.full #bar:hover { opacity: 1; } body.full #wrap { inset: 0; } body.full #prog { bottom: 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<div class="cover-band"></div>
+<p class="eyebrow rise">과학 2 · Ⅶ. 전기와 자기</p>
+<h1 class="rise d1">자기장 안에서 전류가 흐르는<br>코일이 받는 힘</h1>
+<p class="lead rise d2" style="margin-top:40px;">전기 그네 실험 + 네오디뮴 자석 추가 실험</p>
+<p class="small" style="position:absolute;left:128px;bottom:96px;width:1200px;">2학년 5반 · 제2과학실 · 2026. 12. 28.(월) 4교시 · 지도교사 김시명</p>
+<aside>오늘은 전기 그네 실험 하나로 수업합니다. 교과서 실험 4가지에 네오디뮴 자석으로 자기장을 세게 하는 실험을 하나 더 합니다.</aside>
+</section>
+<section id="hook" style="background:#F7F6F1;">
+<p class="eyebrow">생각 열기</p>
+<h2>휴대용 선풍기는<br>전기를 연결하면 <span class="accent">왜 돌아갈까?</span></h2>
+<div class="row" style="margin-top:24px;">
+<div class="card rise d1"><p class="num">선풍기</p><p>날개를 돌리는 장치</p></div>
+<div class="card rise d2"><p class="num">전동 칫솔</p><p>칫솔모를 떨게 하는 장치</p></div>
+<div class="card rise d3"><p class="num">전기 자동차</p><p>바퀴를 굴리는 장치</p></div>
+</div>
+<p class="lead" style="margin-top:48px;">세 기기 안에는 모두 <b>전동기(모터)</b>가 들어 있다.</p>
+<aside>휴대용 선풍기를 직접 켜 보이며 질문합니다. 학생들이 전동기가 들어 있는 다른 기기를 말하게 합니다. 답은 오늘 실험이 끝난 뒤에 다시 돌아옵니다.</aside>
+</section>
+<section id="review" style="background:#F7F6F1;">
+<p class="eyebrow">지난 시간 떠올리기</p>
+<h2>전류가 흐르는 코일 주위에는 무엇이 생겼나요?</h2>
+<div class="row" style="align-items:center;gap:64px;">
+<svg aria-label="전류가 흐르는 코일 주위의 나침반 바늘이 움직이는 모습" width="760" height="480" viewBox="0 0 760 480">
+<rect x="0" y="0" width="760" height="480" rx="24" fill="#FFFFFF"/>
+<g fill="none" stroke="#B5651D" stroke-width="10">
+<ellipse cx="300" cy="240" rx="26" ry="110"/><ellipse cx="350" cy="240" rx="26" ry="110"/><ellipse cx="400" cy="240" rx="26" ry="110"/><ellipse cx="450" cy="240" rx="26" ry="110"/>
+</g>
+<line x1="280" y1="360" x2="200" y2="430" stroke="#14213D" stroke-width="6"/><line x1="470" y1="360" x2="560" y2="430" stroke="#14213D" stroke-width="6"/>
+<g>
+<circle cx="140" cy="240" r="46" fill="#F7F6F1" stroke="#14213D" stroke-width="4"/><polygon points="100,240 140,230 140,250" fill="#2F6FB3"/><polygon points="180,240 140,230 140,250" fill="#C8423B"/>
+<circle cx="620" cy="240" r="46" fill="#F7F6F1" stroke="#14213D" stroke-width="4"/><polygon points="580,240 620,230 620,250" fill="#2F6FB3"/><polygon points="660,240 620,230 620,250" fill="#C8423B"/>
+<circle cx="375" cy="70" r="40" fill="#F7F6F1" stroke="#14213D" stroke-width="4"/><polygon points="415,70 375,61 375,79" fill="#2F6FB3"/><polygon points="335,70 375,61 375,79" fill="#C8423B"/>
+</g>
+<text x="375" y="455" font-size="26" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">코일과 나침반</text>
+</svg>
+<div class="col" style="flex:1;">
+<p class="lead">나침반 바늘이 움직였다 →</p>
+<p class="big-q" style="font-size:56px;">코일 주위에<br><span class="accent fragment">자기장</span>이 생긴다</p>
+<p class="small fragment">전류의 방향을 바꾸면 자기장의 방향도 바뀌었다.</p>
+</div>
+</div>
+<aside>클릭하면 '자기장'과 방향 변화가 차례로 나타납니다. 코일이 전류가 흐를 때 자석처럼 행동한다는 점을 짚고 다음 질문으로 넘어갑니다.</aside>
+</section>
+<section id="goal" class="dark">
+<p class="eyebrow">학습 목표</p>
+<div class="col" style="gap:28px;margin-top:24px;">
+<p style="font-size:36px;"><b class="accent">1.</b> 자기장 안에서 전류가 흐르는 코일이 힘을 받는다는 것을 실험으로 확인할 수 있다.</p>
+<p style="font-size:36px;"><b class="accent">2.</b> 코일이 받는 힘의 방향과 크기에 영향을 주는 요인을 추리하고, 전동기의 원리와 연결할 수 있다.</p>
+</div>
+<div style="margin-top:72px;border-left:12px solid #D9622B;padding:24px 40px;background:#1E2E52;border-radius:0 20px 20px 0;">
+<p class="small" style="margin-bottom:12px;">핵심 질문</p>
+<p class="big-q" style="font-size:52px;">자석 사이에 매달린 코일에 전류가 흐르면 어떻게 될까?</p>
+</div>
+<aside>핵심 질문에 대한 생각을 두세 명에게 짧게 들어 봅니다. 정답을 말해 주지 않고 실험으로 확인하자고 연결합니다.</aside>
+</section>
+<section id="setup" style="background:#F7F6F1;">
+<p class="eyebrow">실험 장치</p>
+<h2 style="margin-bottom:32px;">전기 그네: 자석 사이에 매달린 코일</h2>
+<div class="row" style="align-items:center;gap:56px;">
+<svg aria-label="옆에서 본 전기 그네 장치. 코일 그네의 아랫부분이 말굽자석의 N극과 S극 사이에 놓여 있고, 받침대의 빨간·검은 단자는 집게 전선 2개로 전원 장치에 연결되고, 스위치는 받침대에 붙어 있다." width="980" height="640" viewBox="0 0 980 640">
+<rect width="980" height="640" rx="24" fill="#FFFFFF"/>
+<rect x="160" y="580" width="720" height="20" rx="6" fill="#8A8F98"/>
+<rect x="240" y="90" width="14" height="490" fill="#8A8F98"/>
+<rect x="240" y="84" width="420" height="14" rx="4" fill="#8A8F98"/>
+<circle cx="590" cy="98" r="9" fill="#14213D"/>
+<g>
+<rect x="520" y="352" width="300" height="34" rx="4" fill="#C8423B"/>
+<text x="670" y="377" font-size="24" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">N</text>
+<rect x="520" y="440" width="300" height="34" rx="4" fill="#2F6FB3"/>
+<text x="670" y="465" font-size="24" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">S</text>
+<path d="M820 352 h40 a20 20 0 0 1 20 20 v82 a20 20 0 0 1 -20 20 h-40 z" fill="#8A8F98"/>
+</g>
+<line x1="590" y1="98" x2="590" y2="400" stroke="#B5651D" stroke-width="10"/>
+<rect x="560" y="394" width="60" height="40" rx="10" fill="#E8A15C" stroke="#B5651D" stroke-width="4"/>
+<path d="M254 104 L 590 104" stroke="#B5651D" stroke-width="3" fill="none"/>
+<path d="M254 560 L 254 110" stroke="#B5651D" stroke-width="3" fill="none"/>
+<rect x="268" y="556" width="150" height="24" rx="4" fill="#5C6270"/>
+<circle cx="300" cy="568" r="9" fill="#C8423B"/><circle cx="336" cy="568" r="9" fill="#1B1B1B"/>
+<rect x="372" y="546" width="34" height="22" rx="6" fill="#D9622B"/>
+<text x="389" y="626" font-size="22" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">스위치</text>
+<line x1="389" y1="604" x2="389" y2="572" stroke="#4A5568" stroke-width="2"/>
+<text x="318" y="528" font-size="22" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">단자</text>
+<rect x="30" y="300" width="160" height="120" rx="12" fill="#14213D"/>
+<text x="110" y="352" font-size="24" text-anchor="middle" fill="#F7F6F1" font-family="Noto Sans KR">전원 장치</text>
+<circle cx="80" cy="392" r="8" fill="#C8423B"/><circle cx="140" cy="392" r="8" fill="#F7F6F1"/>
+<path d="M80 400 C 80 480, 200 520, 300 560" stroke="#C8423B" stroke-width="5" fill="none"/>
+<path d="M140 400 C 150 470, 250 500, 336 560" stroke="#1B1B1B" stroke-width="5" fill="none"/>
+<text x="100" y="548" font-size="20" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">집게 전선 2개</text>
+<text x="590" y="520" font-size="24" text-anchor="middle" fill="#14213D" font-family="Noto Sans KR">코일 아랫부분</text>
+<path d="M550 545 L 460 545" stroke="#D9622B" stroke-width="5" marker-end="url(#ah)"/>
+<path d="M630 545 L 720 545" stroke="#D9622B" stroke-width="5" marker-end="url(#ah)"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#D9622B"/></marker></defs>
+<text x="505" y="573" font-size="22" text-anchor="middle" fill="#D9622B" font-family="Noto Sans KR">바깥쪽</text>
+<text x="675" y="573" font-size="22" text-anchor="middle" fill="#D9622B" font-family="Noto Sans KR">안쪽</text>
+<text x="700" y="330" font-size="24" text-anchor="middle" fill="#14213D" font-family="Noto Sans KR">말굽자석</text>
+</svg>
+<div class="col" style="flex:1;gap:28px;">
+<p><b>코일 그네</b>: 에나멜선을 감아 만든 코일을 매달아 자유롭게 흔들리게 한다.</p>
+<p><b>말굽자석</b>: 코일 아랫부분이 N극과 S극 사이에 오게 놓는다.</p>
+<p><b>받침대</b>: 단자 2개와 누름 스위치가 붙어 있다. 집게 전선 2개로 전원 장치와 연결한다.</p>
+<p><b>방향 기록</b>: 자석 <span class="accent">안쪽으로</span> / <span class="accent">바깥쪽으로</span></p>
+</div>
+</div>
+<aside>실물 장치를 들고 각 부분을 가리키며 설명합니다. 결과 기록 때 쓸 방향 표현(자석 안쪽, 바깥쪽)을 여기서 약속합니다.</aside>
+</section>
+<section id="predict" style="background:#F7F6F1;">
+<p class="eyebrow">1단계 · 예측하기 <span class="tag" style="margin-left:16px;">모둠 3분</span></p>
+<h2 style="margin-bottom:40px;">스위치를 누르면 그네는 어떻게 움직일까?</h2>
+<table>
+<tr><th style="width:140px;">실험</th><th>바꾸는 조건</th><th style="width:560px;">예측 (방향, 크기)</th></tr>
+<tr><td>1</td><td>받침대의 스위치를 눌러 전류를 흐르게 한다</td><td class="blank">?</td></tr>
+<tr><td>2</td><td>전류의 방향을 반대로 바꾼다</td><td class="blank">?</td></tr>
+<tr><td>3</td><td>자석의 두 극을 바꾼다</td><td class="blank">?</td></tr>
+<tr><td>4</td><td>전류의 세기를 늘린다</td><td class="blank">?</td></tr>
+<tr><td><b class="accent">5</b></td><td><b>네오디뮴 자석을 붙여 자기장을 세게 한다</b></td><td class="blank">?</td></tr>
+</table>
+<aside>크롬북으로 수업 사이트의 조별 보고서를 열고 1단계(예측)에 모둠별로 예측과 까닭을 적게 합니다. 3분 뒤 두 모둠 정도의 예측을 들어 보고 실험으로 넘어갑니다.</aside>
+</section>
+<section id="safety" class="dark">
+<p class="eyebrow">실험 전에 꼭!</p>
+<h2>안전 수칙</h2>
+<div class="row" style="flex-wrap:wrap;gap:32px;">
+<div class="card rise d1" style="background:#1E2E52;border-color:#33466F;flex:1 1 700px;"><p class="num">1</p><p style="color:#F7F6F1;">받침대의 스위치는 관찰하는 동안만 <b>3초 이내</b>로 누른다. 코일이 뜨거워진다.</p></div>
+<div class="card rise d2" style="background:#1E2E52;border-color:#33466F;flex:1 1 700px;"><p class="num">2</p><p style="color:#F7F6F1;">집게를 바꿀 때는 <b>스위치에서 손을 뗀 상태</b>에서 한다.</p></div>
+<div class="card rise d3" style="background:#1E2E52;border-color:#33466F;flex:1 1 700px;"><p class="num">3</p><p style="color:#F7F6F1;">네오디뮴 자석은 <b>하나씩</b> 다룬다. 두 개가 붙으면 손가락이 끼인다.</p></div>
+<div class="card rise d4" style="background:#1E2E52;border-color:#33466F;flex:1 1 700px;"><p class="num">4</p><p style="color:#F7F6F1;">휴대 전화, 카드는 네오디뮴 자석에서 <b>멀리</b> 둔다.</p></div>
+</div>
+<aside>네오디뮴 자석은 모둠별로 교사가 나눠 주고, 실험 5를 시작할 때 꺼내도록 합니다.</aside>
+</section>
+<section id="steps" style="background:#F7F6F1;">
+<p class="eyebrow">2단계 · 실험하기 <span class="tag" style="margin-left:16px;">15분</span></p>
+<h2 style="margin-bottom:40px;">한 번에 한 가지 조건만 바꾼다</h2>
+<div class="row" style="gap:28px;">
+<div class="card rise d1"><p class="num">실험 1</p><h3>전류 흐르게 하기</h3><p class="small">받침대의 스위치를 누르고 그네의 움직임을 관찰한다.</p></div>
+<div class="card rise d2"><p class="num">실험 2</p><h3>전류 방향 바꾸기</h3><p class="small">스위치에서 손을 떼고 두 집게 전선을 서로 바꾼다.</p></div>
+<div class="card rise d3"><p class="num">실험 3</p><h3>자석의 극 바꾸기</h3><p class="small">말굽자석을 뒤집어 N극과 S극의 위치를 바꾼다.</p></div>
+<div class="card rise d4"><p class="num">실험 4</p><h3>전류 세기 늘리기</h3><p class="small">전류를 늘리고, 이때의 전류 값을 적어 둔다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px;">그네 뒤 눈금판에서 <b>움직인 방향</b>과 <b>가장 멀리 간 거리(cm)</b>를 읽어 조별 보고서에 입력한다.</p>
+<aside>실험 과정 모션그래픽을 먼저 보여 준 뒤 이 화면을 띄워 둡니다. 순회하며 두 조건을 한꺼번에 바꾸는 모둠이 없는지 봅니다. 실험 4의 전류 값은 실험 5에서 다시 씁니다.</aside>
+</section>
+<section id="neo" style="background:#F7F6F1;">
+<p class="eyebrow">추가 실험 5 · 교과서에 없는 실험</p>
+<h2 style="margin-bottom:32px;">자석의 자기장을 더 세게 하면?</h2>
+<div class="row" style="gap:56px;align-items:center;">
+<svg aria-label="실험 4와 실험 5 비교. 실험 5에서는 말굽자석 N극과 S극의 안쪽 면에 네오디뮴 자석을 하나씩 붙이고, 그 사이에 코일이 있다." width="900" height="560" viewBox="0 0 900 560">
+<rect width="900" height="560" rx="24" fill="#FFFFFF"/>
+<text x="225" y="60" font-size="28" font-weight="700" text-anchor="middle" fill="#14213D" font-family="Noto Sans KR">실험 4</text>
+<text x="675" y="60" font-size="28" font-weight="700" text-anchor="middle" fill="#D9622B" font-family="Noto Sans KR">실험 5</text>
+<line x1="450" y1="40" x2="450" y2="520" stroke="#D8D4C8" stroke-width="3" stroke-dasharray="10 10"/>
+<rect x="75" y="120" width="300" height="60" rx="6" fill="#C8423B"/><text x="225" y="160" font-size="28" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">N</text>
+<rect x="75" y="380" width="300" height="60" rx="6" fill="#2F6FB3"/><text x="225" y="420" font-size="28" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">S</text>
+<rect x="195" y="255" width="60" height="50" rx="10" fill="#E8A15C" stroke="#B5651D" stroke-width="4"/>
+<g stroke="#8A8F98" stroke-width="3" stroke-dasharray="6 8"><line x1="125" y1="185" x2="125" y2="375"/><line x1="325" y1="185" x2="325" y2="375"/></g>
+<rect x="525" y="120" width="300" height="60" rx="6" fill="#C8423B"/><text x="675" y="160" font-size="28" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">N</text>
+<rect x="525" y="380" width="300" height="60" rx="6" fill="#2F6FB3"/><text x="675" y="420" font-size="28" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">S</text>
+<rect x="615" y="180" width="120" height="34" rx="8" fill="#3D4452"/>
+<rect x="615" y="346" width="120" height="34" rx="8" fill="#3D4452"/>
+<rect x="645" y="255" width="60" height="50" rx="10" fill="#E8A15C" stroke="#B5651D" stroke-width="4"/>
+<g stroke="#D9622B" stroke-width="3"><line x1="560" y1="185" x2="560" y2="375"/><line x1="590" y1="185" x2="590" y2="375"/><line x1="760" y1="185" x2="760" y2="375"/><line x1="790" y1="185" x2="790" y2="375"/></g>
+<text x="675" y="240" font-size="20" text-anchor="middle" fill="#3D4452" font-family="Noto Sans KR">네오디뮴 자석</text>
+<text x="225" y="490" font-size="24" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">말굽자석만</text>
+<text x="675" y="490" font-size="24" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">극의 안쪽 면에 하나씩 붙임</text>
+</svg>
+<div class="col" style="flex:1;gap:32px;">
+<p><b class="accent">①</b> 스위치에서 손을 떼고 N극, S극의 <b>안쪽 면</b>에 네오디뮴 자석을 하나씩 붙인다.</p>
+<p><b class="accent">②</b> 그네를 살짝 밀어 자석에 <b>닿지 않는지</b> 확인한다.</p>
+<p><b class="accent">③</b> 전류를 <b>실험 4와 같게</b> 맞추고 움직인 거리를 비교한다.</p>
+<p class="small">끌려가 붙는 방향 그대로 두면 바깥쪽 면이 말굽자석과 같은 극이 된다.</p>
+</div>
+</div>
+<aside>실험 5에서 비교하는 것은 자기장의 세기 하나입니다. 그래서 전류를 실험 4와 같게 맞춥니다. "왜 전류를 같게 맞췄을까?"는 보고서 추리 질문 5번으로 다시 묻습니다. 자석 사이 간격이 좁아지니 그네가 닿지 않는지 꼭 확인하게 합니다.</aside>
+</section>
+<section id="results" style="background:#F7F6F1;">
+<p class="eyebrow">3단계 · 결과 공유 <span class="tag" style="margin-left:16px;">모둠 발표</span></p>
+<h2 style="margin-bottom:24px;">우리 반 실험 결과</h2>
+<iframe data-live="results.html?embed=1" title="우리 반 실험 결과 그래프" style="width:1664px;height:740px;border:0;background:transparent;"></iframe>
+<aside>모둠이 저장한 결과가 15초마다 자동으로 그래프에 반영됩니다. 막대나 점에 마우스를 올리면 모둠 이름이 보입니다. 예측과 다른 결과가 나온 모둠에는 조건을 함께 바꾸지 않았는지 묻습니다. 추리 답은 「결과 함께 보기」 화면에서 질문별로 모아 볼 수 있습니다.</aside>
+</section>
+<section id="factors" style="background:#F7F6F1;">
+<p class="eyebrow">4단계 · 추리하기</p>
+<h2 style="margin-bottom:40px;">그네의 움직임을 정하는 것은?</h2>
+<div class="row" style="gap:40px;">
+<div class="factor">
+<h3>힘의 <span class="accent">방향</span>을 바꾸는 요인</h3>
+<ul>
+<li class="fragment">전류의 방향 (실험 1 → 2)</li>
+<li class="fragment">자기장의 방향 = 자석의 극 (실험 2 → 3)</li>
+</ul>
+</div>
+<div class="factor size">
+<h3>힘의 <span style="color:#2F6FB3;">크기</span>를 키우는 요인</h3>
+<ul>
+<li class="fragment">전류의 세기 (실험 3 → 4)</li>
+<li class="fragment">자기장의 세기 (실험 4 → 5)</li>
+</ul>
+</div>
+</div>
+<div class="fragment" style="margin-top:56px;background:#14213D;border-radius:20px;padding:32px 40px;">
+<p style="color:#F7F6F1;font-size:34px;">자기장 안에서 전류가 흐르는 코일은 <b class="accent">힘</b>을 받는다.<br>코일 주위의 자기장과 자석의 자기장이 서로 밀고 당기기 때문이다.</p>
+</div>
+<aside>학생들이 결과표를 근거로 요인을 먼저 말하게 한 뒤 클릭해 하나씩 확인합니다. 추가 질문: 전류의 방향과 자석의 극을 둘 다 바꾸면 그네는 어느 쪽으로 갈까? (처음과 같은 방향)</aside>
+</section>
+<section id="motor" style="background:#F7F6F1;">
+<p class="eyebrow">생활 속 이용</p>
+<h2 style="margin-bottom:32px;">전기 그네의 원리 = 전동기의 원리</h2>
+<div class="row" style="gap:64px;align-items:center;">
+<svg aria-label="전동기 원리 그림. N극과 S극 사이에 놓인 코일의 양쪽 변에 흐르는 전류의 방향이 반대라서, 한쪽은 아래로 다른 쪽은 위로 힘을 받아 코일이 회전한다." width="820" height="560" viewBox="0 0 820 560">
+<rect width="820" height="560" rx="24" fill="#FFFFFF"/>
+<rect x="40" y="160" width="140" height="240" rx="12" fill="#C8423B"/><text x="110" y="295" font-size="48" font-weight="900" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">N</text>
+<rect x="640" y="160" width="140" height="240" rx="12" fill="#2F6FB3"/><text x="710" y="295" font-size="48" font-weight="900" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans KR">S</text>
+<g stroke="#D8D4C8" stroke-width="3"><line x1="190" y1="200" x2="630" y2="200"/><line x1="190" y1="280" x2="630" y2="280"/><line x1="190" y1="360" x2="630" y2="360"/></g>
+<line x1="290" y1="280" x2="530" y2="280" stroke="#B5651D" stroke-width="8"/>
+<circle cx="290" cy="280" r="34" fill="#FFFFFF" stroke="#B5651D" stroke-width="6"/>
+<line x1="272" y1="262" x2="308" y2="298" stroke="#B5651D" stroke-width="6"/><line x1="308" y1="262" x2="272" y2="298" stroke="#B5651D" stroke-width="6"/>
+<circle cx="530" cy="280" r="34" fill="#FFFFFF" stroke="#B5651D" stroke-width="6"/>
+<circle cx="530" cy="280" r="9" fill="#B5651D"/>
+<defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#D9622B"/></marker></defs>
+<line x1="290" y1="320" x2="290" y2="440" stroke="#D9622B" stroke-width="8" marker-end="url(#fa)"/>
+<line x1="530" y1="240" x2="530" y2="120" stroke="#D9622B" stroke-width="8" marker-end="url(#fa)"/>
+<text x="250" y="470" font-size="26" fill="#D9622B" font-weight="700" font-family="Noto Sans KR">힘</text>
+<text x="555" y="125" font-size="26" fill="#D9622B" font-weight="700" font-family="Noto Sans KR">힘</text>
+<path d="M 470 470 A 170 170 0 0 0 640 300" fill="none" stroke="#14213D" stroke-width="5" stroke-dasharray="12 10" marker-end="url(#ra)"/>
+<defs><marker id="ra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#14213D"/></marker></defs>
+<text x="410" y="535" font-size="24" text-anchor="middle" fill="#4A5568" font-family="Noto Sans KR">⊗ 들어가는 전류   ⊙ 나오는 전류</text>
+</svg>
+<div class="col" style="flex:1;gap:32px;">
+<p>코일의 두 변에는 전류가 <b>반대 방향</b>으로 흐른다.</p>
+<p>그래서 한 변은 아래로, 다른 변은 위로 힘을 받아 코일이 <b class="accent">회전</b>한다.</p>
+<p class="small">선풍기, 세탁기, 전기 자동차, 엘리베이터</p>
+</div>
+</div>
+<aside>전기 그네에서는 코일의 한 변만 자기장 속에 있어서 그네가 한쪽으로 밀립니다. 전동기에서는 코일의 양쪽 변이 모두 자기장 속에 있고 전류 방향이 반대라서 회전합니다. 다음 차시에 전동기의 원리를 더 자세히 다룹니다.</aside>
+</section>
+<section id="quiz" style="background:#F7F6F1;">
+<p class="eyebrow">5단계 · 확인 문제</p>
+<h2 style="margin-bottom:40px;">맞으면 ○, 틀리면 ×</h2>
+<table>
+<tr><th>문제</th><th style="width:180px;">답</th></tr>
+<tr><td>1. 자기장 안에 놓인 코일에 전류가 흐르면 코일은 힘을 받는다.</td><td><span class="answer fragment">○</span></td></tr>
+<tr><td>2. 전류의 방향을 바꾸어도 코일이 받는 힘의 방향은 변하지 않는다.</td><td><span class="answer fragment">×</span></td></tr>
+<tr><td>3. 자석의 자기장이 셀수록 코일이 받는 힘이 커진다.</td><td><span class="answer fragment">○</span></td></tr>
+<tr><td>4. 전류의 세기를 늘리면 코일이 받는 힘이 작아진다.</td><td><span class="answer fragment">×</span></td></tr>
+</table>
+<p class="small" style="margin-top:32px;">조별 보고서 4단계(확인 문제)와 5단계(돌아보기)를 마치고 최종 제출하자.</p>
+<aside>학생들이 조별 보고서에 답을 입력한 뒤 클릭해 답을 하나씩 공개합니다. 2번과 4번은 왜 틀렸는지 실험 번호로 근거를 말하게 합니다.</aside>
+</section>
+<section id="extra" class="dark">
+<p class="eyebrow">여유 시간 · 심화 도전</p>
+<h2>그네를 더 크게 움직이려면?</h2>
+<p class="lead" style="margin-bottom:48px;">모둠별로 방법을 생각해 보고, 가능하면 직접 해 보자.</p>
+<div class="row" style="gap:28px;">
+<div class="card fragment" style="background:#1E2E52;border-color:#33466F;"><p class="num">방법</p><p style="color:#F7F6F1;">전류를 더 세게</p></div>
+<div class="card fragment" style="background:#1E2E52;border-color:#33466F;"><p class="num">방법</p><p style="color:#F7F6F1;">더 센 자석을 쓰거나 자석을 더하기</p></div>
+<div class="card fragment" style="background:#1E2E52;border-color:#33466F;"><p class="num">방법</p><p style="color:#F7F6F1;">코일을 더 많이 감기</p></div>
+</div>
+<aside>시간이 남을 때만 씁니다. 학생 아이디어를 먼저 들은 뒤 클릭해 공개합니다. 코일을 더 많이 감으면 같은 전류에서 받는 힘이 커진다는 점은 오늘 실험에 없던 요인이므로 "다음에 확인해 볼 질문"으로 남겨도 좋습니다.</aside>
+</section>
+</div></div>
+<div id="prog"></div>
+<div id="notes" aria-live="polite"></div>
+<div id="bar">
+  <a href="index.html">← 처음으로</a>
+  <span class="sp"></span>
+  <button class="nav" id="prev" aria-label="이전">◀</button>
+  <span id="pos"></span>
+  <button class="nav" id="next" aria-label="다음">▶</button>
+  <select id="jump" aria-label="슬라이드로 이동"></select>
+  <span class="sp"></span>
+  <button id="nt">메모 (N)</button>
+  <button id="fs">전체 화면 (F)</button>
+</div>
+<script src="config.js"></script>
+<script>
+const C = window.APP_CONFIG || {};
+const stage = document.getElementById('stage');
+const S = Array.from(stage.children).filter((e) => e.tagName === 'SECTION');
+const $ = (id) => document.getElementById(id);
+let i = 0, f = 0;
+const frags = (k) => Array.from(S[k].querySelectorAll('.fragment'));
+const title = (s) => { const h = s.querySelector('h1,h2'); return (h ? h.textContent : s.id).replace(/\s+/g, ' ').trim(); };
+$('jump').innerHTML = S.map((s, k) => '<option value="' + k + '">' + (k + 1) + '. ' + title(s).slice(0, 26) + '</option>').join('');
+
+function fit() {
+  const w = window.innerWidth, h = window.innerHeight - (document.body.classList.contains('full') ? 0 : 56);
+  const k = Math.min(w / 1920, h / 1080);
+  stage.style.transform = 'scale(' + k + ')';
+  stage.style.marginRight = (1920 * k - 1920) + 'px'; stage.style.marginBottom = (1080 * k - 1080) + 'px';
+}
+function show(k, frag) {
+  i = Math.max(0, Math.min(S.length - 1, k));
+  S.forEach((s, n) => s.classList.toggle('on', n === i));
+  const fr = frags(i); f = frag === 'end' ? fr.length : 0;
+  fr.forEach((e, n) => e.classList.toggle('visible', n < f));
+  S[i].querySelectorAll('iframe[data-live]').forEach((fe) => {
+    if (!fe.src) fe.src = fe.dataset.live + '&cls=' + encodeURIComponent(C.DEFAULT_CLASS || '');
+  });
+  $('pos').textContent = (i + 1) + ' / ' + S.length;
+  $('jump').value = i;
+  $('prog').style.width = ((i + 1) / S.length * 100) + '%';
+  const a = S[i].querySelector('aside');
+  $('notes').innerHTML = '<b>' + (i + 1) + '. ' + title(S[i]) + '</b><br>' + (a ? a.innerHTML : '메모 없음');
+  history.replaceState(null, '', '#' + (i + 1));
+}
+function next() { const fr = frags(i); if (f < fr.length) { fr[f++].classList.add('visible'); } else if (i < S.length - 1) show(i + 1); }
+function prev() { const fr = frags(i); if (f > 0) { fr[--f].classList.remove('visible'); } else if (i > 0) show(i - 1, 'end'); }
+function full() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  else document.exitFullscreen && document.exitFullscreen();
+}
+document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('full', !!document.fullscreenElement); fit(); });
+$('next').onclick = next; $('prev').onclick = prev; $('fs').onclick = full;
+$('nt').onclick = () => $('notes').classList.toggle('on');
+$('jump').onchange = () => show(+$('jump').value);
+stage.addEventListener('click', (e) => { if (e.target.closest('iframe,a,button')) return; next(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length - 1);
+  else if (e.key === 'n' || e.key === 'N' || e.key === 'ㅜ') $('notes').classList.toggle('on');
+  else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') full();
+});
+let tx = null;
+stage.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchend', (e) => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
+window.addEventListener('resize', fit);
+window.addEventListener('hashchange', () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== i) show(n); });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

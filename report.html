@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2314213D%22/%3E%3Cpath d=%22M11 6v13h10V6%22 stroke=%22%23D9873F%22 stroke-width=%223%22 fill=%22none%22/%3E%3Crect x=%226%22 y=%2221%22 width=%2220%22 height=%224%22 rx=%221%22 fill=%22%23C8423B%22/%3E%3C/svg%3E">
+<title>조별 보고서 · 전기 그네 실험</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  .who { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 14px; }
+  .who .code { display: none; } .who.need-code { grid-template-columns: 1fr 1fr 2fr 1fr; } .who.need-code .code { display: block; }
+  @media (max-width: 760px) { .who, .who.need-code { grid-template-columns: 1fr 1fr; } .who .wide { grid-column: 1 / -1; } }
+
+  .steps { position: sticky; top: 0; z-index: 10; background: var(--paper); padding: 10px 0; margin: 0 0 12px; display: flex; gap: 6px; overflow-x: auto; }
+  .steps button {
+    flex: 1 0 auto; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px;
+    cursor: pointer; text-align: left; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+  }
+  .steps button .k { width: 24px; height: 24px; border-radius: 50%; background: #ECEAE3; display: inline-grid; place-items: center; font-size: 13px; }
+  .steps button.done .k { background: var(--ok); color: #fff; }
+  .steps button[aria-selected="true"] { border-color: var(--cur); background: var(--cur-soft); }
+  .steps button .c { font-size: 12px; font-weight: 500; color: var(--soft); }
+
+  .panel { display: none; } .panel.on { display: block; }
+  .exp { border-left: 6px solid var(--line); }
+  .exp.neo { border-left-color: var(--cur); }
+  .exp h3 span { font-weight: 500; color: var(--soft); margin-left: 6px; font-size: 16px; }
+  .q { margin: 18px 0 0; }
+  .q:first-of-type { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 16px; cursor: pointer; user-select: none;
+  }
+  .chip input:focus-visible + span { outline: 3px solid #F2B694; outline-offset: 2px; }
+  .chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.in input:checked + span { background: var(--in); border-color: var(--in); }
+  .chip.out input:checked + span { background: var(--out); border-color: var(--out); color: #2A1205; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 700px) { .row2 { grid-template-columns: 1fr; } }
+  .num { display: flex; align-items: center; gap: 8px; max-width: 220px; }
+  .num input { text-align: right; } .num em { font-style: normal; font-weight: 700; color: var(--soft); }
+  .pred-cond { font-size: 14px; color: var(--soft); margin: 0 0 6px; }
+  .grid-self { width: 100%; border-collapse: collapse; }
+  .grid-self th, .grid-self td { border-bottom: 1px solid var(--line); padding: 10px 6px; text-align: center; font-size: 15px; }
+  .grid-self td:first-child { text-align: left; }
+  .grid-self input { width: 20px; height: 20px; accent-color: var(--cur); }
+  .next { display: flex; justify-content: space-between; margin-top: 8px; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card); border-top: 1.5px solid var(--line);
+    display: flex; align-items: center; gap: 10px; padding: 12px clamp(16px, 4vw, 48px);
+  }
+  .bar .st { margin-right: auto; font-size: 14px; color: var(--soft); }
+  .bar .st b { color: var(--ink); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #ECEAE3; margin-left: 6px; }
+  .badge.sub { background: #DDF2E4; color: var(--ok); }
+  dialog { border: none; border-radius: 16px; padding: 24px; max-width: 460px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(20,33,61,.45); }
+  dialog ul { padding-left: 20px; margin: 8px 0 16px; max-height: 40vh; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">조별 실험 보고서</p>
+  <h1>전기 그네 조별 실험 보고서</h1>
+  <p class="lead" style="margin-bottom:20px;">모둠 대표가 모둠원과 함께 써요. 쓰는 중에도 <b>저장하기</b>를 누르면 다른 크롬북에서 이어 쓸 수 있어요.</p>
+  <div id="mode"></div>
+
+  <div class="card">
+    <h2>모둠 정보</h2>
+    <div class="who" id="who">
+      <div><label class="field" for="cls">반</label><select id="cls"></select></div>
+      <div><label class="field" for="grp">모둠</label><select id="grp"></select></div>
+      <div class="wide"><label class="field" for="members">조원 (번호와 이름, 모두)</label><input type="text" id="members" placeholder="예: 3 김민준, 7 이서연, 12 박지호"></div>
+      <div class="code"><label class="field" for="code">수업 코드</label><input type="password" id="code" autocomplete="off" placeholder="선생님이 알려 준 코드"></div>
+    </div>
+  </div>
+
+  <div class="steps" role="tablist" id="steps"></div>
+
+  <section class="panel" id="p0">
+    <div class="card"><h2>1단계 예측하기 <span class="small">(실험 전에)</span></h2>
+      <p class="hint">조건을 바꾸면 그네가 어느 쪽으로, 얼마나 움직일지 예측하고 그렇게 생각한 까닭을 써요.</p>
+      <div id="preds"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p1">
+    <div class="banner info">한 번에 한 가지 조건만 바꿔요. 받침대의 스위치를 누르고 있는 동안 그네가 가장 멀리 간 곳을 눈금판에서 읽어요.</div>
+    <div id="exps"></div>
+  </section>
+
+  <section class="panel" id="p2">
+    <div class="card"><h2>3단계 결과 정리와 추리하기</h2>
+      <p class="hint">결과 함께 보기 화면에서 다른 모둠의 결과도 살펴본 뒤 써요.</p>
+      <div id="reasons"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p3">
+    <div class="card"><h2>4단계 확인 문제</h2><p class="hint">맞으면 ○, 틀리면 ×를 골라요.</p><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="p4">
+    <div class="card"><h2>5단계 모둠 활동 돌아보기</h2>
+      <table class="grid-self"><thead><tr><th style="text-align:left;">돌아보기</th><th>잘함</th><th>보통</th><th>노력 필요</th></tr></thead><tbody id="self"></tbody></table>
+      <div class="q"><label class="field" for="learn">오늘 새롭게 알게 된 것 또는 더 궁금한 것</label><textarea id="learn"></textarea></div>
+    </div>
+  </section>
+
+  <div class="next"><button class="btn" id="prev">← 이전 단계</button><button class="btn dark" id="nextb">다음 단계 →</button></div>
+</main>
+
+<div class="bar">
+  <div class="st" id="st">반과 모둠을 먼저 골라요.</div>
+  <button class="btn" id="save">저장하기</button>
+  <button class="btn primary" id="submit">최종 제출</button>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlg-t">아직 안 쓴 곳이 있어요</h3>
+  <ul id="dlg-list"></ul>
+  <div style="display:flex;gap:8px;justify-content:flex-end;">
+    <button class="btn" id="dlg-no">돌아가서 쓰기</button><button class="btn primary" id="dlg-yes">그래도 제출</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="assets/api.js"></script>
+<script>
+renderTopbar('report.html');
+const C = window.APP_CONFIG;
+const EXPS = [
+  { n: 1, cond: '받침대의 스위치를 눌러 전류를 흐르게 한다' },
+  { n: 2, cond: '전류의 방향을 반대로 바꾼다 (집게 전선 서로 바꾸기)' },
+  { n: 3, cond: '자석의 두 극을 바꾼다 (말굽자석 뒤집기)' },
+  { n: 4, cond: '전류의 세기를 늘린다' },
+  { n: 5, cond: '(추가 실험) 네오디뮴 자석을 붙여 자기장을 세게 한다' },
+];
+const DIRS = [['안쪽', '말굽자석 안쪽으로 ▶', 'in'], ['바깥쪽', '◀ 말굽자석 바깥쪽으로', 'out'], ['움직이지 않음', '움직이지 않았다', '']];
+const REASON = [
+  '추리 1. 실험 1에서 전기 그네가 움직인 까닭을 「코일 주위의 자기장」과 「자석의 자기장」이라는 말을 넣어 설명해 보자.',
+  '추리 2. 실험 1~3을 비교하여, 그네가 움직이는 방향을 바꾸는 요인 두 가지를 써 보자.',
+  '추리 3. 전류의 방향과 자석의 극을 둘 다 바꾸면 그네는 어느 쪽으로 움직일지 예상하고, 그 까닭을 써 보자.',
+  '추리 4. 실험 4와 5를 비교하여, 그네가 움직이는 크기를 크게 하는 요인 두 가지를 써 보자.',
+  '추리 5. 실험 5에서 전류를 실험 4와 같게 맞춘 까닭은 무엇일까?',
+  '추리 6. 전동기 속 코일이 계속 돌아가는 까닭을 전기 그네와 비교하여 설명해 보자.',
+];
+const QUIZ = [
+  '확인 1. 자기장 안에 놓인 코일에 전류가 흐르면 코일은 힘을 받는다.',
+  '확인 2. 전류의 방향을 바꾸어도 코일이 받는 힘의 방향은 변하지 않는다.',
+  '확인 3. 자석의 자기장이 셀수록 코일이 받는 힘이 커진다.',
+  '확인 4. 전류의 세기를 늘리면 코일이 받는 힘이 작아진다.',
+];
+const SELF = [
+  '한 번에 한 가지 조건만 바꾸며 안전하게 실험했다',
+  '실험 결과를 근거로 힘의 방향과 크기를 정하는 요인을 찾았다',
+  '전기 그네의 원리를 전동기와 연결하여 설명할 수 있다',
+  '모둠원 모두가 역할을 나누어 참여했다',
+];
+const STEPS = ['예측', '결과 기록', '추리', '확인 문제', '돌아보기'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const radios = (name, opts) => '<div class="chips">' + opts.map(([v, label, cls]) =>
+  '<label class="chip ' + (cls || '') + '"><input type="radio" name="' + name + '" value="' + esc(v) + '"><span>' + esc(label) + '</span></label>').join('') + '</div>';
+
+// ---- 화면 만들기
+$('cls').innerHTML = '<option value="">반 고르기</option>' + C.CLASSES.map((c) => '<option>' + c + '</option>').join('');
+$('grp').innerHTML = '<option value="">모둠 고르기</option>' + C.GROUPS.map((c) => '<option>' + c + '</option>').join('');
+$('preds').innerHTML = EXPS.map((e, i) =>
+  '<div class="q"><label class="field" for="pred' + i + '">실험 ' + e.n + (e.n === 5 ? ' (추가)' : '') + '</label><p class="pred-cond">조건: ' + e.cond + '</p>' +
+  '<textarea id="pred' + i + '" placeholder="그네의 방향과 크기, 그렇게 생각한 까닭"></textarea></div>').join('');
+$('exps').innerHTML = EXPS.map((e, i) =>
+  '<div class="card exp' + (e.n === 5 ? ' neo' : '') + '"><h3>실험 ' + e.n + '<span>' + e.cond + '</span></h3>' +
+  '<div class="q"><label class="field">움직인 방향</label>' + radios('dir' + i, DIRS) + '</div>' +
+  '<div class="row2"><div class="q"><label class="field" for="dist' + i + '">움직인 거리</label><div class="num"><input type="number" id="dist' + i + '" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0.0"><em>cm</em></div></div>' +
+  '<div class="q"><label class="field">예측과 같은가?</label>' + radios('same' + i, [['같다', '같다'], ['다르다', '다르다']]) + '</div></div>' +
+  (e.n >= 4 ? '<div class="q"><label class="field" for="amp' + e.n + '">실험 ' + e.n + '에서 맞춘 전류 값</label><div class="num"><input type="number" id="amp' + e.n + '" min="0" max="20" step="0.1" inputmode="decimal" placeholder="0.0"><em>A</em></div>' +
+    (e.n === 5 ? '<p class="small" style="margin:6px 0 0;">실험 4와 같은 값이어야 해요.</p>' : '') + '</div>' : '') +
+  '</div>').join('');
+$('reasons').innerHTML = REASON.map((q, i) => '<div class="q"><label class="field" for="r' + i + '">' + esc(q) + '</label><textarea id="r' + i + '"></textarea></div>').join('');
+$('quiz').innerHTML = QUIZ.map((q, i) => '<div class="q"><label class="field">' + esc(q) + '</label>' + radios('quiz' + i, [['○', '○ 맞다'], ['×', '× 틀리다']]) + '</div>').join('');
+$('self').innerHTML = SELF.map((s, i) => '<tr><td>' + esc(s) + '</td>' + ['잘함', '보통', '노력 필요'].map((v) =>
+  '<td><input type="radio" name="self' + i + '" value="' + v + '" aria-label="' + esc(s) + ' – ' + v + '"></td>').join('') + '</tr>').join('');
+
+// ---- 값 읽기/쓰기
+const rv = (name) => { const x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ''; };
+const setR = (name, v) => document.querySelectorAll('input[name="' + name + '"]').forEach((x) => { x.checked = x.value === v; });
+const N = (k, n) => Array.from({ length: n }, (_, i) => k(i));
+let status = '작성 중';
+function read() {
+  return {
+    cls: $('cls').value, grp: $('grp').value, members: $('members').value.trim(), status,
+    pred: N((i) => $('pred' + i).value.trim(), 5),
+    dir: N((i) => rv('dir' + i), 5),
+    dist: N((i) => $('dist' + i).value, 5),
+    same: N((i) => rv('same' + i), 5),
+    amp4: $('amp4').value, amp5: $('amp5').value,
+    reason: N((i) => $('r' + i).value.trim(), 6),
+    quiz: N((i) => rv('quiz' + i), 4),
+    self: N((i) => rv('self' + i), 4),
+    learn: $('learn').value.trim(),
+  };
+}
+function fill(r) {
+  r = r || {};
+  const A = (a, i) => (a && a[i] != null ? a[i] : '');
+  $('members').value = r.members || '';
+  status = r.status || '작성 중';
+  N((i) => { $('pred' + i).value = A(r.pred, i); setR('dir' + i, A(r.dir, i)); $('dist' + i).value = A(r.dist, i); setR('same' + i, A(r.same, i)); }, 5);
+  $('amp4').value = r.amp4 ?? ''; $('amp5').value = r.amp5 ?? '';
+  N((i) => { $('r' + i).value = A(r.reason, i); }, 6);
+  N((i) => setR('quiz' + i, A(r.quiz, i)), 4);
+  N((i) => setR('self' + i, A(r.self, i)), 4);
+  $('learn').value = r.learn || '';
+  refresh();
+}
+
+// ---- 진행 표시
+function counts(r) {
+  return [
+    [r.pred.filter(Boolean).length, 5],
+    [N((i) => (r.dir[i] && r.dist[i] !== '' && r.same[i] ? 1 : 0), 5).reduce((a, b) => a + b, 0), 5],
+    [r.reason.filter(Boolean).length, 6],
+    [r.quiz.filter(Boolean).length, 4],
+    [r.self.filter(Boolean).length, 4],
+  ];
+}
+let cur = 0;
+function renderSteps() {
+  const c = counts(read());
+  $('steps').innerHTML = STEPS.map((s, i) => '<button role="tab" aria-selected="' + (i === cur) + '" class="' + (c[i][0] >= c[i][1] ? 'done' : '') + '" data-i="' + i + '">' +
+    '<span class="k">' + (c[i][0] >= c[i][1] ? '✓' : i + 1) + '</span>' + s + ' <span class="c">' + c[i][0] + '/' + c[i][1] + '</span></button>').join('');
+}
+function go(i) {
+  cur = Math.max(0, Math.min(4, i));
+  document.querySelectorAll('.panel').forEach((p, k) => p.classList.toggle('on', k === cur));
+  $('prev').style.visibility = cur === 0 ? 'hidden' : 'visible';
+  $('nextb').style.visibility = cur === 4 ? 'hidden' : 'visible';
+  renderSteps();
+}
+$('steps').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { autoSave(); go(+b.dataset.i); window.scrollTo({ top: $('steps').offsetTop - 8, behavior: 'smooth' }); } });
+$('prev').onclick = () => { go(cur - 1); window.scrollTo({ top: $('steps').offsetTop - 8 }); };
+$('nextb').onclick = () => { autoSave(); go(cur + 1); window.scrollTo({ top: $('steps').offsetTop - 8 }); };
+
+// ---- 저장
+const LKEY = (c, g) => 'esl-draft|' + c + '|' + g;
+let dirty = false, lastSaved = null, busy = false;
+const fmt = (iso) => { const d = new Date(iso); return d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); };
+function refresh() {
+  renderSteps();
+  const r = read();
+  const who = r.cls && r.grp ? '<b>' + r.cls + ' ' + r.grp + '</b>' : '반과 모둠을 먼저 골라요.';
+  const badge = status === '제출' ? '<span class="badge sub">제출함</span>' : '<span class="badge">작성 중</span>';
+  const s = !r.cls || !r.grp ? '' : dirty ? ' · 저장 안 한 내용이 있어요' : lastSaved ? ' · ' + fmt(lastSaved) + '에 저장됨' : '';
+  $('st').innerHTML = who + (r.cls && r.grp ? badge : '') + s;
+}
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'cls' || e.target.id === 'grp' || e.target.id === 'code') return;
+  dirty = true;
+  const r = read();
+  if (r.cls && r.grp) { try { localStorage.setItem(LKEY(r.cls, r.grp), JSON.stringify(Object.assign(r, { editedAt: new Date().toISOString() }))); } catch (er) {} }
+  refresh();
+});
+async function save(final) {
+  const r = read();
+  if (!r.cls || !r.grp) { toast('반과 모둠을 먼저 골라요.', true); $('cls').focus(); return false; }
+  if (busy) return false;
+  busy = true; $('save').disabled = $('submit').disabled = true;
+  const prev = status;
+  if (final) { status = '제출'; r.status = '제출'; }
+  try {
+    const res = await API.save(r, $('code').value.trim());
+    lastSaved = res.savedAt; dirty = false;
+    try { localStorage.removeItem(LKEY(r.cls, r.grp)); } catch (er) {}
+    toast(final ? '제출했어요. 수고했어요!' : '저장했어요.');
+    return true;
+  } catch (err) {
+    status = prev;
+    toast(err.message || '저장하지 못했어요. 인터넷 연결을 확인해요.', true);
+    return false;
+  } finally {
+    busy = false; $('save').disabled = $('submit').disabled = false; refresh();
+  }
+}
+function autoSave() { const r = read(); if (dirty && r.cls && r.grp) save(false); }
+$('save').onclick = () => save(false);
+$('submit').onclick = () => {
+  const r = read();
+  if (!r.cls || !r.grp) { toast('반과 모둠을 먼저 골라요.', true); return; }
+  const miss = [];
+  if (!r.members) miss.push('모둠 정보 – 조원 이름');
+  r.pred.forEach((v, i) => { if (!v) miss.push('예측 – 실험 ' + (i + 1)); });
+  N((i) => { if (!r.dir[i] || r.dist[i] === '' || !r.same[i]) miss.push('결과 – 실험 ' + (i + 1)); }, 5);
+  if (r.amp4 === '') miss.push('결과 – 실험 4 전류 값'); if (r.amp5 === '') miss.push('결과 – 실험 5 전류 값');
+  r.reason.forEach((v, i) => { if (!v) miss.push('추리 ' + (i + 1)); });
+  r.quiz.forEach((v, i) => { if (!v) miss.push('확인 ' + (i + 1)); });
+  if (r.self.some((v) => !v)) miss.push('돌아보기');
+  if (!miss.length) { save(true); return; }
+  $('dlg-list').innerHTML = miss.map((m) => '<li>' + m + '</li>').join('');
+  $('dlg').showModal();
+};
+$('dlg-no').onclick = () => $('dlg').close();
+$('dlg-yes').onclick = () => { $('dlg').close(); save(true); };
+setInterval(autoSave, 90000);
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---- 반·모둠을 고르면 저장된 보고서 불러오기
+async function pick() {
+  const c = $('cls').value, g = $('grp').value;
+  try { localStorage.setItem('esl-who', JSON.stringify({ c, g })); } catch (er) {}
+  if (!c || !g) { refresh(); return; }
+  let local = null; try { local = JSON.parse(localStorage.getItem(LKEY(c, g)) || 'null'); } catch (er) {}
+  let server = null;
+  $('st').innerHTML = '<b>' + c + ' ' + g + '</b> · 불러오는 중…';
+  try { server = await API.load(c, g); } catch (err) { toast('저장된 보고서를 불러오지 못했어요: ' + err.message, true); }
+  if (local && (!server || new Date(local.editedAt) > new Date(server.savedAt))) {
+    fill(local); dirty = true; lastSaved = server ? server.savedAt : null;
+    toast('이 크롬북에서 쓰던 내용을 이어서 보여 줘요. 저장하기를 눌러 주세요.');
+  } else if (server) {
+    fill(server); dirty = false; lastSaved = server.savedAt; toast(c + ' ' + g + ' 보고서를 불러왔어요.');
+  } else { fill({}); dirty = false; lastSaved = null; }
+  refresh();
+}
+$('cls').onchange = pick; $('grp').onchange = pick;
+
+(async function init() {
+  if (!API.live) $('mode').innerHTML = '<div class="banner"><b>미리 보기 모드</b> – 서버가 아직 연결되지 않아 이 기기에만 저장돼요. (config.js의 API_URL 설정)</div>';
+  try { const info = await API.info(); if (info.codeRequired) $('who').classList.add('need-code'); } catch (e) {}
+  go(0);
+  let w = null; try { w = JSON.parse(localStorage.getItem('esl-who') || 'null'); } catch (e) {}
+  const q = new URLSearchParams(location.search);
+  const c = q.get('cls') || (w && w.c) || '', g = q.get('grp') || (w && w.g) || '';
+  if (C.CLASSES.includes(c)) $('cls').value = c;
+  if (C.GROUPS.includes(g)) $('grp').value = g;
+  if ($('cls').value && $('grp').value) pick(); else refresh();
+})();
+</script>
+</body>
+</html>
