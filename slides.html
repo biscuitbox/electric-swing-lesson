@@ -431,7 +431,7 @@ function show(k, frag) {
   const fr = frags(i); f = frag === 'end' ? fr.length : 0;
   fr.forEach((e, n) => e.classList.toggle('visible', n < f));
   S[i].querySelectorAll('iframe[data-live]').forEach((fe) => {
-    if (!fe.src) fe.src = fe.dataset.live + '&cls=' + encodeURIComponent(C.DEFAULT_CLASS || '');
+    if (!fe.src) fe.src = fe.dataset.live + '&cls=' + encodeURIComponent(new URLSearchParams(location.search).get('cls') || C.DEFAULT_CLASS || '');
   });
   $('pos').textContent = (i + 1) + ' / ' + S.length;
   $('jump').value = i;

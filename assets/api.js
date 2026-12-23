@@ -7,6 +7,14 @@
   const demoAll = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY) || '{}'); } catch (e) { return {}; } };
   const demoPut = (o) => { try { localStorage.setItem(DEMO_KEY, JSON.stringify(o)); } catch (e) {} };
 
+  // 가상 예시 반(10반): 서버로 보내지 않고 이 기기에서만 동작
+  const SKEY = 'esl-sample';
+  const isSample = (c) => !!window.SAMPLE && c === window.SAMPLE.cls;
+  const sampleAll = () => {
+    let ov = {}; try { ov = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) {}
+    return window.SAMPLE.reports.map((r) => ov[r.grp] || r);
+  };
+
   async function get(params) {
     const q = new URLSearchParams(params).toString();
     const res = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + q, { cache: 'no-store' });
@@ -18,15 +26,24 @@
 
   window.API = {
     live: !!URL_,
+    isSample,
+    sampleReset() { try { Object.keys(localStorage).filter((k) => k === SKEY || k.startsWith('esl-draft|' + window.SAMPLE.cls)).forEach((k) => localStorage.removeItem(k)); } catch (e) {} },
     async info() {
       if (!URL_) return { codeRequired: false };
       return get({ action: 'info' });
     },
     async load(cls, grp) {
+      if (isSample(cls)) return sampleAll().find((r) => r.grp === grp) || null;
       if (!URL_) return demoAll()[cls + '|' + grp] || null;
       return (await get({ action: 'load', cls, grp })).report;
     },
     async save(report, code) {
+      if (isSample(report.cls)) {
+        const r = Object.assign({}, report, { savedAt: new Date().toISOString() });
+        let ov = {}; try { ov = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) {}
+        ov[r.grp] = r; try { localStorage.setItem(SKEY, JSON.stringify(ov)); } catch (e) {}
+        return { savedAt: r.savedAt };
+      }
       if (!URL_) {
         const all = demoAll();
         const r = Object.assign({}, report, { savedAt: new Date().toISOString() });
@@ -41,6 +58,7 @@
       return j;
     },
     async results(cls) {
+      if (isSample(cls)) return sampleAll();
       if (!URL_) return Object.values(demoAll()).filter((r) => r.cls === cls);
       return (await get({ action: 'results', cls })).reports;
     },

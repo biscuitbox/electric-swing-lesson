@@ -136,10 +136,13 @@
 </dialog>
 
 <script src="config.js"></script>
+<script src="assets/sample.js"></script>
 <script src="assets/api.js"></script>
 <script>
 renderTopbar('report.html');
 const C = window.APP_CONFIG;
+const SAMPLE_ON = API.isSample(new URLSearchParams(location.search).get('cls'));
+if (SAMPLE_ON) C.CLASSES = [window.SAMPLE.cls]; // 가상 예시 반은 전용 주소로 열 때만 보임
 const EXPS = [
   { n: 1, cond: '받침대의 스위치를 눌러 전류를 흐르게 한다' },
   { n: 2, cond: '전류의 방향을 반대로 바꾼다 (집게 전선 서로 바꾸기)' },
@@ -326,7 +329,7 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault()
 // ---- 반·모둠을 고르면 저장된 보고서 불러오기
 async function pick() {
   const c = $('cls').value, g = $('grp').value;
-  try { localStorage.setItem('esl-who', JSON.stringify({ c, g })); } catch (er) {}
+  if (!SAMPLE_ON) try { localStorage.setItem('esl-who', JSON.stringify({ c, g })); } catch (er) {}
   if (!c || !g) { refresh(); return; }
   let local = null; try { local = JSON.parse(localStorage.getItem(LKEY(c, g)) || 'null'); } catch (er) {}
   let server = null;
@@ -343,7 +346,8 @@ async function pick() {
 $('cls').onchange = pick; $('grp').onchange = pick;
 
 (function init() {
-  if (!API.live) $('mode').innerHTML = '<div class="banner"><b>미리 보기 모드</b> – 서버가 아직 연결되지 않아 이 기기에만 저장돼요. (config.js의 API_URL 설정)</div>';
+  if (SAMPLE_ON) $('mode').innerHTML = '<div class="banner info"><b>가상의 10반 예시 보고서</b> – 실제 학생 자료가 아니에요. 고쳐서 저장해도 이 기기에만 남아요. <a href="results.html?cls=' + encodeURIComponent(window.SAMPLE.cls) + '"><b>10반 결과 함께 보기 →</b></a></div>';
+  else if (!API.live) $('mode').innerHTML = '<div class="banner"><b>미리 보기 모드</b> – 서버가 아직 연결되지 않아 이 기기에만 저장돼요. (config.js의 API_URL 설정)</div>';
   API.info().then((info) => { if (info.codeRequired) $('who').classList.add('need-code'); }).catch(() => {});
   go(0);
   let w = null; try { w = JSON.parse(localStorage.getItem('esl-who') || 'null'); } catch (e) {}
