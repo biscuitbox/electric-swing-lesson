@@ -38,6 +38,11 @@
   .chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
   .chip.in input:checked + span { background: var(--in); border-color: var(--in); }
   .chip.out input:checked + span { background: var(--out); border-color: var(--out); color: #2A1205; }
+  .dirg { background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 20px; }
+  .dirg .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 10px 0; }
+  .dirg figure { margin: 0; border: 2px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .dirg figure.in { border-color: var(--in); } .dirg figure.out { border-color: var(--out); }
+  .dirg img { width: 100%; max-width: 300px; } .dirg figcaption b { display: block; font-size: 18px; } .dirg figcaption { font-size: 15px; color: var(--soft); } .dirg figcaption b { color: var(--ink); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 700px) { .row2 { grid-template-columns: 1fr; } }
   .num { display: flex; align-items: center; gap: 8px; max-width: 220px; }
@@ -84,12 +89,14 @@
   <section class="panel" id="p0">
     <div class="card"><h2>1단계 예측하기 <span class="small">(실험 전에)</span></h2>
       <p class="hint">조건을 바꾸면 그네가 어느 쪽으로, 얼마나 움직일지 예측하고 그렇게 생각한 까닭을 써요.</p>
+      <div data-dirguide></div>
       <div id="preds"></div>
     </div>
   </section>
 
   <section class="panel" id="p1">
     <div class="banner info">한 번에 한 가지 조건만 바꿔요. 받침대의 스위치를 누르고 있는 동안 그네가 가장 멀리 간 곳을 눈금판에서 읽어요.</div>
+    <div data-dirguide></div>
     <div id="exps"></div>
   </section>
 
@@ -140,7 +147,7 @@ const EXPS = [
   { n: 4, cond: '전류의 세기를 늘린다' },
   { n: 5, cond: '(추가 실험) 네오디뮴 자석을 붙여 자기장을 세게 한다' },
 ];
-const DIRS = [['안쪽', '말굽자석 안쪽으로 ▶', 'in'], ['바깥쪽', '◀ 말굽자석 바깥쪽으로', 'out'], ['움직이지 않음', '움직이지 않았다', '']];
+const DIRS = [['안쪽', '말굽자석 안쪽으로 (굽은 쪽)', 'in'], ['바깥쪽', '말굽자석 바깥쪽으로 (열린 쪽)', 'out'], ['움직이지 않음', '움직이지 않았다', '']];
 const REASON = [
   '추리 1. 실험 1에서 전기 그네가 움직인 까닭을 「코일 주위의 자기장」과 「자석의 자기장」이라는 말을 넣어 설명해 보자.',
   '추리 2. 실험 1~3을 비교하여, 그네가 움직이는 방향을 바꾸는 요인 두 가지를 써 보자.',
@@ -185,6 +192,14 @@ $('reasons').innerHTML = REASON.map((q, i) => '<div class="q"><label class="fiel
 $('quiz').innerHTML = QUIZ.map((q, i) => '<div class="q"><label class="field">' + esc(q) + '</label>' + radios('quiz' + i, [['○', '○ 맞다'], ['×', '× 틀리다']]) + '</div>').join('');
 $('self').innerHTML = SELF.map((s, i) => '<tr><td>' + esc(s) + '</td>' + ['잘함', '보통', '노력 필요'].map((v) =>
   '<td><input type="radio" name="self' + i + '" value="' + v + '" aria-label="' + esc(s) + ' – ' + v + '"></td>').join('') + '</tr>').join('');
+
+document.querySelectorAll('[data-dirguide]').forEach((el) => {
+  el.className = 'dirg';
+  el.innerHTML = '<h3>움직인 방향은 이렇게 말해요 <span class="small">(예시 그림 · 옆에서 본 모습)</span></h3><div class="pair">' +
+    '<figure class="in"><img src="assets/dir-in.svg" alt="그네가 자석의 굽은 쪽으로 움직이는 그림"><figcaption><b>말굽자석 안쪽으로</b>자석의 <strong>굽은 쪽(막힌 쪽)</strong>으로 들어가요</figcaption></figure>' +
+    '<figure class="out"><img src="assets/dir-out.svg" alt="그네가 자석의 열린 쪽으로 움직이는 그림"><figcaption><b>말굽자석 바깥쪽으로</b>자석의 <strong>열린 쪽</strong>으로 나와요</figcaption></figure></div>' +
+    '<p class="small" style="margin:0;">보는 자리에 따라 왼쪽·오른쪽은 달라져요. 꼭 <b>말굽자석을 기준으로</b> 정해요. 점선은 처음 위치예요. 이 그림은 방향을 말하는 예시이고, 실험 결과가 아니에요.</p>';
+});
 
 // ---- 값 읽기/쓰기
 const rv = (name) => { const x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ''; };
@@ -327,9 +342,9 @@ async function pick() {
 }
 $('cls').onchange = pick; $('grp').onchange = pick;
 
-(async function init() {
+(function init() {
   if (!API.live) $('mode').innerHTML = '<div class="banner"><b>미리 보기 모드</b> – 서버가 아직 연결되지 않아 이 기기에만 저장돼요. (config.js의 API_URL 설정)</div>';
-  try { const info = await API.info(); if (info.codeRequired) $('who').classList.add('need-code'); } catch (e) {}
+  API.info().then((info) => { if (info.codeRequired) $('who').classList.add('need-code'); }).catch(() => {});
   go(0);
   let w = null; try { w = JSON.parse(localStorage.getItem('esl-who') || 'null'); } catch (e) {}
   const q = new URLSearchParams(location.search);

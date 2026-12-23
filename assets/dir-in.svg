@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 256" role="img" aria-label="코일 그네가 말굽자석 안쪽으로 움직이는 예시">
+<style>
+.sw{transform-origin:140px 18px;transform:rotate(-17deg);animation:m 3.2s ease-in-out infinite}
+@keyframes m{0%,18%{transform:rotate(0)}45%,80%{transform:rotate(-17deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.sw{animation:none}}
+text{font-family:'Noto Sans KR',sans-serif;font-weight:700}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#257de0"/></marker></defs>
+<rect x="70" y="8" width="140" height="10" rx="3" fill="#8A8F98"/>
+<path d="M290 112h16a48 48 0 0 1 0 96h-16v-26h16a22 22 0 0 0 0-44h-16z" fill="#8A8F98"/>
+<rect x="110" y="112" width="180" height="26" rx="3" fill="#C8423B"/><rect x="110" y="182" width="180" height="26" rx="3" fill="#2F6FB3"/>
+<text x="262" y="131" font-size="17" fill="#fff" text-anchor="middle">N</text><text x="262" y="201" font-size="17" fill="#fff" text-anchor="middle">S</text>
+<g opacity=".45" fill="none" stroke="#4A5568" stroke-width="2.5" stroke-dasharray="5 5"><path d="M140 18V148"/><rect x="126" y="148" width="28" height="22" rx="5"/></g>
+<g class="sw"><path d="M140 18V150" stroke="#B5651D" stroke-width="6"/><rect x="126" y="148" width="28" height="22" rx="5" fill="#E8A15C" stroke="#B5651D" stroke-width="3"/></g>
+<circle cx="140" cy="18" r="6" fill="#14213D"/>
+<path d="M150 232 H222" stroke="#257de0" stroke-width="8" fill="none" marker-end="url(#a)"/>
+</svg>
