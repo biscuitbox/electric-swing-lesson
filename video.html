@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:#0f1729;font-family:"Pretendard","Noto
 <div id="cap"></div>
 <script>
 const SCENES_SRC = [];
-const META = [{"id": "intro", "name": "실험 제목", "dur": 6}, {"id": "goal", "name": "실험 목표", "dur": 9}, {"id": "kit", "name": "준비물", "dur": 12}, {"id": "safety", "name": "안전 수칙", "dur": 18}, {"id": "connect", "name": "장치 연결", "dur": 12}, {"id": "step1", "name": "실험 1", "dur": 9}, {"id": "step2", "name": "실험 2", "dur": 11}, {"id": "step3", "name": "실험 3", "dur": 11}, {"id": "step4", "name": "실험 4", "dur": 11}, {"id": "step5", "name": "추가 실험 5", "dur": 15}, {"id": "read", "name": "측정 방법", "dur": 10}, {"id": "report", "name": "보고서 작성", "dur": 12}];
+const META = [{"id": "intro", "name": "실험 제목", "dur": 6}, {"id": "goal", "name": "실험 목표", "dur": 9}, {"id": "kit", "name": "준비물", "dur": 12}, {"id": "safety", "name": "안전 수칙", "dur": 18}, {"id": "connect", "name": "장치 연결", "dur": 12}, {"id": "step1", "name": "실험 1", "dur": 9}, {"id": "step2", "name": "실험 2", "dur": 11}, {"id": "step3", "name": "실험 3", "dur": 16}, {"id": "step4", "name": "실험 4", "dur": 11}, {"id": "step5", "name": "추가 실험 5", "dur": 15}, {"id": "read", "name": "측정 방법", "dur": 10}, {"id": "report", "name": "보고서 작성", "dur": 12}];
 SCENES_SRC.push(function (kit) {
 const { seg, eo, lerp, TextFx } = kit;
 kit.scene('intro', {
@@ -221,18 +221,22 @@ kit.scene('step3', {
   init(kit) {
     this.s = W.build(kit, 'step3', W.obs('step3') + W.ring('step3-r', 'sw', 70),
       '<div class="words panel"><p class="tag">실험 3</p><h2 class="line step3-line">자석의 극 바꾸기</h2>' +
-      '<p class="sub step3-sub">실험 2의 상태에서 말굽자석을 들어 뒤집어 N극과 S극의 위치를 바꾼 뒤, 스위치를 누르고 관찰한다.</p></div>');
-    Object.assign(this, { line: this.s.q('line'), sub: this.s.q('sub'), ring: this.s.q('r'), obs: this.s.q('obs') });
+      '<p class="item step3-i0">1. 스위치를 끈 상태에서 (+)와 (−)의 집게를 실험 1처럼 원래대로 연결한다.</p>' +
+      '<p class="item step3-i1">2. 말굽자석을 들어 뒤집어 N극과 S극의 위치를 바꾼다.</p>' +
+      '<p class="item step3-i2">3. 스위치를 누르고 관찰한다.</p></div>');
+    Object.assign(this, { line: this.s.q('line'), i0: this.s.q('i0'), i1: this.s.q('i1'), i2: this.s.q('i2'), ring: this.s.q('r'), obs: this.s.q('obs') });
   },
   render(t) {
-    const k = W.view(t, [[0, ...W.HOME], [1.4, ...W.near('magnet', 1.35, 1400, 560)], [4.8, ...W.near('magnet', 1.35, 1400, 560)], [6.0, ...W.HOME]]);
+    const k = W.view(t, [[0, ...W.HOME], [1.4, ...W.near('term', 1.7, 1250, 620)], [4.2, ...W.near('term', 1.7, 1250, 620)], [5.8, ...W.near('magnet', 1.35, 1400, 560)], [9.6, ...W.near('magnet', 1.35, 1400, 560)], [11.0, ...W.HOME]]);
     W.cam(this.s.layer, k[0], k[1], k[2], k[3], k[4]);
-    const on = seg(t, 7.0, 7.15) - seg(t, 10.0, 10.15);
-    this.s.rig.set({ t, on, swap: 1, flip: seg(t, 1.6, 4.6) });
+    const on = seg(t, 12.0, 12.15) - seg(t, 15.0, 15.15);
+    this.s.rig.set({ t, on, swap: 1 - seg(t, 1.8, 3.8), flip: seg(t, 6.2, 9.2) });
     TextFx.fadeFromRight(this.line, t, -0.3);
-    W.fade(this.sub, t, 0.5, 1.0);
-    W.fade(this.ring, t, 6.0, 6.4, 7.0, 7.3);
-    W.fade(this.obs, t, 7.4, 7.9);
+    W.fade(this.i0, t, 0.5, 1.0);
+    W.fade(this.i1, t, 4.6, 5.1);
+    W.fade(this.i2, t, 10.6, 11.1);
+    W.fade(this.ring, t, 11.0, 11.4, 12.0, 12.3);
+    W.fade(this.obs, t, 12.4, 12.9);
   },
 });
 
@@ -250,7 +254,7 @@ kit.scene('step4', {
     const k = W.view(t, [[0, ...W.HOME], [1.4, ...W.near('dial', 1.8, 1250, 620)], [5.0, ...W.near('dial', 1.8, 1250, 620)], [6.2, ...W.HOME]]);
     W.cam(this.s.layer, k[0], k[1], k[2], k[3], k[4]);
     const on = seg(t, 7.0, 7.15) - seg(t, 10.0, 10.15);
-    this.s.rig.set({ t, on, swap: 1, flip: 1, dial: seg(t, 1.8, 3.6) });
+    this.s.rig.set({ t, on, swap: 0, flip: 1, dial: seg(t, 1.8, 3.6) });
     TextFx.fadeFromRight(this.line, t, -0.3);
     W.fade(this.sub, t, 0.5, 1.0);
     W.fade(this.amp, t, 3.6, 4.0, 5.0, 5.4);
@@ -276,7 +280,7 @@ kit.scene('step5', {
     W.cam(this.s.layer, k[0], k[1], k[2], k[3], k[4]);
     const nudge = t > 5.0 && t < 8.0 ? 5 * Math.sin((t - 5.0) * 4.2) * Math.exp(-(t - 5.0) * 1.1) : 0;
     const on = seg(t, 10.0, 10.15) - seg(t, 13.0, 13.15);
-    this.s.rig.set({ t, on, swap: 1, flip: 1, dial: 1, neo: seg(t, 1.8, 3.8), nudge });
+    this.s.rig.set({ t, on, swap: 0, flip: 1, dial: 1, neo: seg(t, 1.8, 3.8), nudge });
     TextFx.fadeFromRight(this.line, t, -0.3);
     W.fade(this.i0, t, 0.6, 1.1);
     W.fade(this.i1, t, 4.6, 5.1);
@@ -302,7 +306,7 @@ kit.scene('read', {
   render(t) {
     const k = W.view(t, [[0, ...W.HOME], [1.4, ...W.near('paper', 1.9, 1300, 600)], [10, ...W.near('paper', 1.95, 1300, 600)]]);
     W.cam(this.s.layer, k[0], k[1], k[2], k[3], k[4]);
-    this.s.rig.set({ t, swap: 1, flip: 1, dial: 1, neo: 1 });
+    this.s.rig.set({ t, swap: 0, flip: 1, dial: 1, neo: 1 });
     TextFx.fadeFromRight(this.line, t, -0.3);
     W.fade(this.i0, t, 0.6, 1.1);
     W.fade(this.zero, t, 1.6, 2.0);
@@ -336,7 +340,7 @@ kit.scene('report', {
   render(t) {
     const h = W.HOME;
     W.cam(this.s.layer, h[0], h[1], h[2] * lerp(1, 1.04, seg(t, 0, 12)), h[3], h[4]);
-    this.s.rig.set({ t, swap: 1, flip: 1, dial: 1, neo: 1 });
+    this.s.rig.set({ t, swap: 0, flip: 1, dial: 1, neo: 1 });
     W.fade(this.end, t, 0, 0.6);
     const l = eo(seg(t, 0.6, 1.4));
     this.lap.style.opacity = l;
@@ -643,17 +647,18 @@ window.W = {
     [63.6, '관찰한 결과는 보고서에 기록해요.'],
     [66.3, '실험 2. 스위치를 끈 상태에서 플러스와 마이너스 집게를 서로 바꿔요.'],
     [72.4, '다시 스위치를 누르고 그네의 움직임을 관찰해요.'],
-    [77.3, '실험 3. 이번에는 말굽자석을 빼서 뒤집어, N극과 S극의 위치를 바꿔요.'],
-    [83.4, '스위치를 누르고 그네의 움직임을 관찰해요.'],
-    [88.3, '실험 4. 전원 장치의 다이얼을 돌려 전류를 늘리고, 그때의 전류 값을 보고서에 적어요.'],
-    [94.6, '스위치를 누르고, 실험 3과 비교하며 관찰해요.'],
-    [99.4, '추가 실험 5. 스위치를 끄고, 말굽자석 두 극의 안쪽 면에 네오디뮴 자석을 하나씩 붙여요.'],
-    [105.8, '그네를 손으로 살짝 밀어 자석에 닿지 않는지 확인해요.'],
-    [109.6, '전류를 실험 4와 같게 맞추고, 스위치를 눌러 관찰해요.'],
-    [114.4, '측정 방법이에요. 그네 바늘이 가장 멀리 간 곳의 눈금을 읽어요.'],
-    [118.8, '방향은 말굽자석 안쪽으로, 또는 바깥쪽으로 적어요.'],
-    [124.8, '보고서는 크롬북으로 수업 사이트의 조별 보고서에서 써요.'],
-    [128.5, '반과 모둠을 고르고 예측, 결과, 추리 순서로 쓰다가, 끝나면 모둠 대표가 최종 제출을 눌러요.'],
+    [77.3, '실험 3. 먼저 스위치를 끄고, 바꿨던 집게를 원래대로 다시 연결해요.'],
+    [82.2, '그다음 말굽자석을 빼서 뒤집어, N극과 S극의 위치를 바꿔요.'],
+    [88.4, '스위치를 누르고 그네의 움직임을 관찰해요.'],
+    [93.3, '실험 4. 전원 장치의 다이얼을 돌려 전류를 늘리고, 그때의 전류 값을 보고서에 적어요.'],
+    [99.6, '스위치를 누르고, 실험 3과 비교하며 관찰해요.'],
+    [104.4, '추가 실험 5. 스위치를 끄고, 말굽자석 두 극의 안쪽 면에 네오디뮴 자석을 하나씩 붙여요.'],
+    [110.8, '그네를 손으로 살짝 밀어 자석에 닿지 않는지 확인해요.'],
+    [114.6, '전류를 실험 4와 같게 맞추고, 스위치를 눌러 관찰해요.'],
+    [119.4, '측정 방법이에요. 그네 바늘이 가장 멀리 간 곳의 눈금을 읽어요.'],
+    [123.8, '방향은 말굽자석 안쪽으로, 또는 바깥쪽으로 적어요.'],
+    [129.8, '보고서는 크롬북으로 수업 사이트의 조별 보고서에서 써요.'],
+    [133.5, '반과 모둠을 고르고 예측, 결과, 추리 순서로 쓰다가, 끝나면 모둠 대표가 최종 제출을 눌러요.'],
   ];
   const synth = window.speechSynthesis;
   const capEl = document.getElementById('cap'), voiceBtn = document.getElementById('voice'), ccBtn = document.getElementById('cc');
