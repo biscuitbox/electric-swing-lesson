@@ -47,6 +47,7 @@
   @media (max-width: 700px) { .row2 { grid-template-columns: 1fr; } }
   .num { display: flex; align-items: center; gap: 8px; max-width: 220px; }
   .num input { text-align: right; } .num em { font-style: normal; font-weight: 700; color: var(--soft); }
+  .predq + .predq { border-top: 1.5px solid var(--line); padding-top: 18px; }
   .pred-cond { font-size: 14px; color: var(--soft); margin: 0 0 6px; }
   .grid-self { width: 100%; border-collapse: collapse; }
   .grid-self th, .grid-self td { border-bottom: 1px solid var(--line); padding: 10px 6px; text-align: center; font-size: 15px; }
@@ -88,7 +89,7 @@
 
   <section class="panel" id="p0">
     <div class="card"><h2>1단계 예측하기 <span class="small">(실험 전에)</span></h2>
-      <p class="hint">조건을 바꾸면 그네가 어느 쪽으로, 얼마나 움직일지 예측하고 그렇게 생각한 까닭을 써요.</p>
+      <p class="hint">실험 1~3은 그네가 움직일 <b>방향</b>과 <b>까닭</b>을, 실험 4~5는 <b>실험 3과 비교한 방향과 크기</b>, <b>까닭</b>을 예측해요.</p>
       <div data-dirguide></div>
       <div id="preds"></div>
     </div>
@@ -151,6 +152,9 @@ const EXPS = [
   { n: 5, cond: '(추가 실험) 네오디뮴 자석을 붙여 자기장을 세게 한다' },
 ];
 const DIRS = [['안쪽', '말굽자석 안쪽으로 (굽은 쪽)', 'in'], ['바깥쪽', '말굽자석 바깥쪽으로 (열린 쪽)', 'out'], ['움직이지 않음', '움직이지 않았다', '']];
+const PDIR = [['안쪽', '말굽자석 안쪽으로 (굽은 쪽)', 'in'], ['바깥쪽', '말굽자석 바깥쪽으로 (열린 쪽)', 'out'], ['움직이지 않음', '움직이지 않는다', '']];
+const PDIR3 = [['실험 3과 같은 방향', '실험 3과 같은 방향', ''], ['실험 3과 반대 방향', '실험 3과 반대 방향', '']];
+const PSIZE = [['실험 3보다 크게', '더 크게', ''], ['실험 3과 비슷하게', '비슷하게', ''], ['실험 3보다 작게', '더 작게', '']];
 const REASON = [
   '추리 1. 실험 1에서 전기 그네가 움직인 까닭을 「코일 주위의 자기장」과 「자석의 자기장」이라는 말을 넣어 설명해 보자.',
   '추리 2. 실험 1~3을 비교하여, 그네가 움직이는 방향을 바꾸는 요인 두 가지를 써 보자.',
@@ -181,13 +185,15 @@ const radios = (name, opts) => '<div class="chips">' + opts.map(([v, label, cls]
 $('cls').innerHTML = '<option value="">반 고르기</option>' + C.CLASSES.map((c) => '<option>' + c + '</option>').join('');
 $('grp').innerHTML = '<option value="">모둠 고르기</option>' + C.GROUPS.map((c) => '<option>' + c + '</option>').join('');
 $('preds').innerHTML = EXPS.map((e, i) =>
-  '<div class="q"><label class="field" for="pred' + i + '">실험 ' + e.n + (e.n === 5 ? ' (추가)' : '') + '</label><p class="pred-cond">조건: ' + e.cond + '</p>' +
-  '<textarea id="pred' + i + '" placeholder="그네의 방향과 크기, 그렇게 생각한 까닭"></textarea></div>').join('');
+  '<div class="q predq"><h3>실험 ' + e.n + (e.n === 5 ? ' (추가)' : '') + '</h3><p class="pred-cond">조건: ' + e.cond + '</p>' +
+  '<label class="field">' + (i < 3 ? '움직일 방향' : '실험 3과 비교한 방향') + '</label>' + radios('pdir' + i, i < 3 ? PDIR : PDIR3) +
+  (i < 3 ? '' : '<label class="field" style="margin-top:12px;">실험 3과 비교한 크기 (움직인 거리)</label>' + radios('psize' + i, PSIZE)) +
+  '<label class="field" style="margin-top:12px;" for="pred' + i + '">그렇게 생각한 까닭</label><textarea id="pred' + i + '" placeholder="왜 그렇게 움직일 것 같은지 써요"></textarea></div>').join('');
 $('exps').innerHTML = EXPS.map((e, i) =>
   '<div class="card exp' + (e.n === 5 ? ' neo' : '') + '"><h3>실험 ' + e.n + '<span>' + e.cond + '</span></h3>' +
   '<div class="q"><label class="field">움직인 방향</label>' + radios('dir' + i, DIRS) + '</div>' +
   '<div class="row2"><div class="q"><label class="field" for="dist' + i + '">움직인 거리</label><div class="num"><input type="number" id="dist' + i + '" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0.0"><em>cm</em></div></div>' +
-  '<div class="q"><label class="field">예측과 같은가?</label>' + radios('same' + i, [['같다', '같다'], ['다르다', '다르다']]) + '</div></div>' +
+  '<div class="q"><label class="field">예측과 같은가? <span class="small">' + (i < 3 ? '(방향)' : '(실험 3과 비교한 방향·크기)') + '</span></label>' + radios('same' + i, [['같다', '같다'], ['다르다', '다르다']]) + '</div></div>' +
   (e.n >= 4 ? '<div class="q"><label class="field" for="amp' + e.n + '">실험 ' + e.n + '에서 맞춘 전류 값</label><div class="num"><input type="number" id="amp' + e.n + '" min="0" max="20" step="0.1" inputmode="decimal" placeholder="0.0"><em>A</em></div>' +
     (e.n === 5 ? '<p class="small" style="margin:6px 0 0;">실험 4와 같은 값이어야 해요.</p>' : '') + '</div>' : '') +
   '</div>').join('');
@@ -209,10 +215,17 @@ const rv = (name) => { const x = document.querySelector('input[name="' + name + 
 const setR = (name, v) => document.querySelectorAll('input[name="' + name + '"]').forEach((x) => { x.checked = x.value === v; });
 const N = (k, n) => Array.from({ length: n }, (_, i) => k(i));
 let status = '작성 중';
+// 예측은 한 칸에 「방향: … / 크기: … / 까닭: …」 글로 저장 (구글 시트에서 그대로 읽힘)
+const joinPred = (dir, size, why) => [dir && '방향: ' + dir, size && '크기: ' + size, why && '까닭: ' + why].filter(Boolean).join(' / ');
+function splitPred(s) {
+  const m = /^(?:방향: ([^\/]*?))?(?: \/ )?(?:크기: ([^\/]*?))?(?:(?: \/ )?까닭: ([\s\S]*))?$/.exec(s || '');
+  return m ? { dir: m[1] || '', size: m[2] || '', why: m[3] || '' } : { dir: '', size: '', why: s };
+}
+const predDone = (s, i) => { const p = splitPred(s); return !!(p.dir && p.why && (i < 3 || p.size)); };
 function read() {
   return {
     cls: $('cls').value, grp: $('grp').value, members: $('members').value.trim(), status,
-    pred: N((i) => $('pred' + i).value.trim(), 5),
+    pred: N((i) => joinPred(rv('pdir' + i), rv('psize' + i), $('pred' + i).value.trim()), 5),
     dir: N((i) => rv('dir' + i), 5),
     dist: N((i) => $('dist' + i).value, 5),
     same: N((i) => rv('same' + i), 5),
@@ -228,7 +241,7 @@ function fill(r) {
   const A = (a, i) => (a && a[i] != null ? a[i] : '');
   $('members').value = r.members || '';
   status = r.status || '작성 중';
-  N((i) => { $('pred' + i).value = A(r.pred, i); setR('dir' + i, A(r.dir, i)); $('dist' + i).value = A(r.dist, i); setR('same' + i, A(r.same, i)); }, 5);
+  N((i) => { const p = splitPred(A(r.pred, i)); setR('pdir' + i, p.dir); setR('psize' + i, p.size); $('pred' + i).value = p.why; setR('dir' + i, A(r.dir, i)); $('dist' + i).value = A(r.dist, i); setR('same' + i, A(r.same, i)); }, 5);
   $('amp4').value = r.amp4 ?? ''; $('amp5').value = r.amp5 ?? '';
   N((i) => { $('r' + i).value = A(r.reason, i); }, 6);
   N((i) => setR('quiz' + i, A(r.quiz, i)), 4);
@@ -240,7 +253,7 @@ function fill(r) {
 // ---- 진행 표시
 function counts(r) {
   return [
-    [r.pred.filter(Boolean).length, 5],
+    [r.pred.filter(predDone).length, 5],
     [N((i) => (r.dir[i] && r.dist[i] !== '' && r.same[i] ? 1 : 0), 5).reduce((a, b) => a + b, 0), 5],
     [r.reason.filter(Boolean).length, 6],
     [r.quiz.filter(Boolean).length, 4],
@@ -311,7 +324,7 @@ $('submit').onclick = () => {
   if (!r.cls || !r.grp) { toast('반과 모둠을 먼저 골라요.', true); return; }
   const miss = [];
   if (!r.members) miss.push('모둠 정보 – 조원 이름');
-  r.pred.forEach((v, i) => { if (!v) miss.push('예측 – 실험 ' + (i + 1)); });
+  r.pred.forEach((v, i) => { if (!predDone(v, i)) miss.push('예측 – 실험 ' + (i + 1)); });
   N((i) => { if (!r.dir[i] || r.dist[i] === '' || !r.same[i]) miss.push('결과 – 실험 ' + (i + 1)); }, 5);
   if (r.amp4 === '') miss.push('결과 – 실험 4 전류 값'); if (r.amp5 === '') miss.push('결과 – 실험 5 전류 값');
   r.reason.forEach((v, i) => { if (!v) miss.push('추리 ' + (i + 1)); });
