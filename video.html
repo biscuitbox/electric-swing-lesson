@@ -495,6 +495,9 @@ window.W = {
         '<circle cx="' + f(W.P(180, 120, 440)[0]) + '" cy="' + f(W.P(180, 120, 440)[1]) + '" r="7" style="fill:none;stroke:var(--copperdark);stroke-width:3"/><circle cx="' + f(W.P(280, 120, 440)[0]) + '" cy="' + f(W.P(280, 120, 440)[1]) + '" r="7" style="fill:none;stroke:var(--copperdark);stroke-width:3"/>' +
         // magnet behind the coil's plane
         '<g class="' + P + 'magin">' + magBack('a', red, blue) + magBack('b', blue, red) + '</g>' +
+        // the same magnet on the move, always behind the coil's plane; the part of its upper arm that has come through the coil is flyf
+        '<g class="' + P + 'flya">' + bend(red, blue) + armLow(red) + W.box(205, 255, 40, 230, 150, 180, blue) + '</g>' +
+        '<g class="' + P + 'flyb">' + bend(blue, red) + armLow(blue) + W.box(205, 255, 40, 230, 150, 180, red) + '</g>' +
         // the coil: two leads from the bar, a square of copper turns
         '<path class="' + P + 'leads" style="fill:none;stroke:var(--copper);stroke-width:3"/>' +
         '<path class="' + P + 'frame" style="fill:none;stroke:var(--glass);stroke-width:22;stroke-linejoin:round;opacity:.7"/>' +
@@ -502,7 +505,7 @@ window.W = {
         '<path class="' + P + 'coil2" style="fill:none;stroke:var(--copper);stroke-width:8;stroke-linejoin:round"/>' +
         '<path class="' + P + 'pointer" style="fill:none;stroke:var(--second);stroke-width:3"/>' +
         // magnet in front of the coil's plane
-        '<g class="' + P + 'magin2">' + magFront('a', red, blue) + magFront('b', blue, red) + '</g>' +
+        '<g class="' + P + 'magin2">' + magFront('a', red, blue) + magFront('b', blue, red) + '</g>' + '<g class="' + P + 'flyf"></g>' +
         // front post, jacks on the base
         W.box(394, 406, 114, 126, 16, 460, steel) +
         // the swing's own red and black sockets and its push switch, on the front of the base
@@ -516,7 +519,6 @@ window.W = {
         '<g class="' + P + 'dial"><rect x="-3" y="-15" width="6" height="13" rx="2" style="fill:var(--paper)"/></g>' +
         W.box(590, 610, 30, 50, 150, 166, red) + W.box(660, 680, 30, 50, 150, 166, ink) +
         // the magnet while it is carried in or turned over: whole, in front of everything
-        '<g class="' + P + 'fly">' + bend(red, blue) + armLow(red) + W.box(205, 255, 40, 230, 150, 180, blue) + '</g>' +
         wire('wa', 'var(--north)') + wire('wc', 'var(--second)') +
         clip('clipa', 'var(--north)') + clip('clipb', 'var(--neo)') +
       '</svg>' +
@@ -528,7 +530,7 @@ window.W = {
       markup,
       bind(root) {
         const q = (s) => root.querySelector('.' + P + s);
-        ['wa', 'wc', 'wa-flow', 'wc-flow', 'frame', 'clipa', 'clipb', 'magin', 'magin2', 'mba', 'mbb', 'mfa', 'mfb', 'fly',
+        ['wa', 'wc', 'wa-flow', 'wc-flow', 'frame', 'clipa', 'clipb', 'magin', 'magin2', 'mba', 'mbb', 'mfa', 'mfb', 'flya', 'flyb', 'flyf',
           'neo-topa', 'neo-topb', 'leads', 'coil', 'coil2', 'pointer', 'dial', 'btn', 'paper', 'ptop', 'pbot'].forEach((k) => { r[k] = q(k); });
         r.bars = Array.from(root.querySelectorAll('.' + P + 'bar'));
       },
@@ -569,15 +571,19 @@ window.W = {
         r.dial.setAttribute('transform', 'translate(' + f(dialPt[0]) + ' ' + f(dialPt[1]) + ') rotate(' + (-110 + 220 * dial).toFixed(1) + ')');
         const lit = 2 + Math.round(dial * 4);
         r.bars.forEach((el, i) => { el.style.opacity = i < lit ? 0.35 + 0.65 * on : 0.1; });
-        // the magnet: carried in from the front, or slid out, turned over about its arms and slid back
+        // the magnet: pushed in from the back, or drawn out to the back, turned over about its arms and slid back
         const moving = magIn < 1 || (flip > 0 && flip < 1);
         const turned = flip >= 1;
         const out = magIn < 1 ? 1 - eio(magIn) : eio(seg(flip, 0, 0.25)) - eio(seg(flip, 0.75, 1));
-        const ox = -0.866 * 300 * out, oy = 0.5 * 300 * out;
+        const D = (magIn < 1 ? 300 : 200) * out, ox = 0.866 * D, oy = -0.5 * D;
         const sc = Math.cos(Math.PI * eio(seg(flip, 0.25, 0.75)));
         const c = W.P(230, 135, 98);
-        r.fly.setAttribute('transform', 'translate(' + f(ox) + ' ' + f(oy) + ') translate(' + f(c[0]) + ' ' + f(c[1]) + ') scale(1 ' + sc.toFixed(4) + ') translate(' + f(-c[0]) + ' ' + f(-c[1]) + ')');
-        r.fly.style.opacity = moving ? seg(magIn, 0, 0.2) : 0;
+        const over = sc < 0, tip = 230 - D; // past the half turn the other arrangement shows, so the colors change places edge-on
+        const move = 'translate(' + f(ox) + ' ' + f(oy) + ') translate(' + f(c[0]) + ' ' + f(c[1]) + ') scale(1 ' + Math.abs(sc).toFixed(4) + ') translate(' + f(-c[0]) + ' ' + f(-c[1]) + ')';
+        r.flya.setAttribute('transform', move); r.flyb.setAttribute('transform', move);
+        const seen = moving ? seg(magIn, 0, 0.2) : 0;
+        r.flya.style.opacity = over ? 0 : seen; r.flyb.style.opacity = over ? seen : 0;
+        r.flyf.innerHTML = moving && tip > 120 ? W.box(205, 255, 120, tip, 150, 180, over ? red : blue) : '';
         r.magin.style.opacity = r.magin2.style.opacity = moving ? 0 : 1;
         r.mba.style.opacity = r.mfa.style.opacity = turned ? 0 : 1;
         r.mbb.style.opacity = r.mfb.style.opacity = turned ? 1 : 0;
