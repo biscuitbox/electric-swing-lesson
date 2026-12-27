@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;background:#0f1729;font-family:"Pretendard","Noto
 .note { position:absolute; font-size:30px; font-weight:700; color:var(--second); background:var(--paper); border-left:10px solid var(--accent); border-radius:10px; padding:14px 24px; max-width:620px }
 .obs { position:absolute; width:420px; padding:30px 36px 40px; box-sizing:border-box; background:color-mix(in srgb, var(--second) 94%, transparent); border-radius:28px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center }
 .obs > * { margin:0 } .obs-q { font-size:200px; line-height:1; font-weight:900; color:var(--accent) } .obs-t { font-size:30px; line-height:1.45; font-weight:700; color:var(--paper) }
+.hot { color:#FFD34D; font-weight:900 }
 .end { position:absolute; inset:0; background:color-mix(in srgb, var(--second) 95%, transparent) }
 
 </style></head><body>
@@ -332,10 +333,10 @@ kit.scene('report', {
         '<rect class="report-btn" x="1620" y="604" width="100" height="26" rx="13" style="fill:var(--accent)"/>' +
         '<path d="M1200 660 H1820 L1790 700 H1230 Z" style="fill:var(--steel)"/></g></svg>' +
       '<div class="words report-words" style="left:110px;top:110px;width:1060px"><p class="tag">보고서 쓰기</p>' +
-      '<h2 class="line report-line" style="color:var(--paper);font-size:68px">수업 사이트에서 조별 보고서를 써요</h2>' +
-      '<p class="item report-i0" style="color:var(--paper)">① 크롬북으로 수업 사이트의 「조별 보고서」를 연다.</p>' +
-      '<p class="item report-i1" style="color:var(--paper)">② 반과 모둠을 고르고 예측 → 결과 → 추리 순서로 쓴다.</p>' +
-      '<p class="item report-i2" style="color:var(--paper)">③ 틈틈이 저장하고, 끝나면 모둠 대표가 「최종 제출」을 누른다.</p></div>');
+      '<h2 class="line report-line" data-hot="조별,보고서" style="color:var(--paper);font-size:62px">수업 사이트에서 조별 보고서를 써요</h2>' +
+      '<p class="item report-i0" style="color:var(--paper)">① 크롬북으로 수업 사이트의 <span class="hot">「조별 보고서」</span>를 연다.</p>' +
+      '<p class="item report-i1" style="color:var(--paper)">② <span class="hot">반과 모둠</span>을 고르고 <span class="hot">예측 → 결과 → 추리</span> 순서로 쓴다.</p>' +
+      '<p class="item report-i2" style="color:var(--paper)">③ <span class="hot">틈틈이 저장</span>하고, 끝나면 모둠 대표가 <span class="hot">「최종 제출」</span>을 누른다.</p></div>');
     Object.assign(this, { end: this.s.q('end'), lap: this.s.q('lap'), btn: this.s.q('btn'), line: this.s.q('line'), items: [0, 1, 2].map((i) => this.s.q('i' + i)) });
   },
   render(t) {
@@ -363,7 +364,7 @@ kit.scene('report', {
       if (!el._words) {
         const words = el.textContent.split(' ');
         el.textContent = '';
-        el._words = words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block'; el.appendChild(s); if (i < words.length - 1) el.appendChild(document.createTextNode(' ')); return s; });
+        el._words = words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block'; const hot = (el.dataset.hot || '').split(',').find((h) => h && w.startsWith(h)); if (hot) { const m = document.createElement('span'); m.className = 'hot'; m.textContent = hot; s.textContent = ''; s.append(m, w.slice(hot.length)); } el.appendChild(s); if (i < words.length - 1) el.appendChild(document.createTextNode(' ')); return s; });
       }
       el._words.forEach((s, i) => { const p = eo(seg(t, t0 + i * 0.11, t0 + i * 0.11 + 0.5)); s.style.opacity = p; s.style.transform = 'translateX(' + ((1 - p) * 30).toFixed(1) + 'px)'; });
     },
