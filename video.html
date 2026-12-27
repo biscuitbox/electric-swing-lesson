@@ -465,10 +465,12 @@ window.W = {
       }
       return skin + side;
     };
-    const neoTop = (k) => '<g class="' + P + 'neo-top' + k + '">' + W.box(208, 254, 76, 176, 126, 150, ['#FFD766', '#E8A90C', '#B98200']) + '</g>';
+    // the small magnet under the upper arm goes through the coil: the part behind the coil's plane and the part in front are drawn apart
+    const gold = ['#FFD766', '#E8A90C', '#B98200'];
+    const neoPart = (k, side) => '<g class="' + P + 'neo-' + side + k + '"></g>';
     // two arrangements: as set up (blue on top) and turned over (red on top); only one shows at a time
-    const magBack = (k, lo, hi) => '<g class="' + P + 'mb' + k + '">' + bend(lo, hi) + armLow(lo) + neoTop(k) + armUpBack(hi) + '</g>';
-    const magFront = (k, lo, hi) => '<g class="' + P + 'mf' + k + '">' + armUpFront(hi) + '</g>';
+    const magBack = (k, lo, hi) => '<g class="' + P + 'mb' + k + '">' + bend(lo, hi) + armLow(lo) + neoPart(k, 'back') + armUpBack(hi) + '</g>';
+    const magFront = (k, lo, hi) => '<g class="' + P + 'mf' + k + '">' + neoPart(k, 'front') + armUpFront(hi) + '</g>';
     // graph paper beside the magnet, under the coil's pointer, ruled across the swing's path
     let ticks = '';
     for (let y = 30; y <= 210; y += 10) {
@@ -531,7 +533,7 @@ window.W = {
       bind(root) {
         const q = (s) => root.querySelector('.' + P + s);
         ['wa', 'wc', 'wa-flow', 'wc-flow', 'frame', 'clipa', 'clipb', 'magin', 'magin2', 'mba', 'mbb', 'mfa', 'mfb', 'flya', 'flyb', 'flyf',
-          'neo-topa', 'neo-topb', 'leads', 'coil', 'coil2', 'pointer', 'dial', 'btn', 'paper', 'ptop', 'pbot'].forEach((k) => { r[k] = q(k); });
+          'neo-backa', 'neo-fronta', 'neo-backb', 'neo-frontb', 'leads', 'coil', 'coil2', 'pointer', 'dial', 'btn', 'paper', 'ptop', 'pbot'].forEach((k) => { r[k] = q(k); });
         r.bars = Array.from(root.querySelectorAll('.' + P + 'bar'));
       },
       // s: { t, on, swap, flip, dial, neo, nudge, wire, clip, magIn, paper }
@@ -595,11 +597,13 @@ window.W = {
         r.ptop.style.left = f(tipTop[0]) + 'px'; r.ptop.style.top = f(tipTop[1] - 34) + 'px';
         r.pbot.style.left = f(tipLow[0] + 6) + 'px'; r.pbot.style.top = f(tipLow[1] - 22) + 'px';
         r.ptop.style.opacity = r.pbot.style.opacity = moving ? 0 : 1;
-        // the small magnet flies in and sticks to the inner face of the upper arm
-        const np = eio(neo);
+        // the small magnet slides in from the open end, along the inner face of the upper arm and into the coil
+        const nd = 230 * (1 - eio(neo)), n0 = 76 + nd, n1 = 176 + nd;
+        const nb = neo > 0 && n0 < 120 ? W.box(208, 254, n0, Math.min(120, n1), 126, 150, gold) : '';
+        const nf = neo > 0 ? W.box(208, 254, Math.max(120, n0), n1, 126, 150, gold) : '';
         ['a', 'b'].forEach((k) => {
-          r['neo-top' + k].setAttribute('transform', 'translate(' + f(240 * (1 - np)) + ' ' + f(-220 * (1 - np)) + ')');
-          r['neo-top' + k].style.opacity = seg(neo, 0, 0.12);
+          r['neo-back' + k].innerHTML = nb; r['neo-front' + k].innerHTML = nf;
+          r['neo-front' + k].style.opacity = seg(neo, 0, 0.12);
         });
       },
     };
