@@ -65,16 +65,14 @@
     // 미리 보기 모드에서 결과 화면을 시험해 볼 예시 자료
     demoFill(cls) {
       const all = demoAll();
-      const rnd = (a, b) => Math.round((a + Math.random() * (b - a)) * 10) / 10;
       (cfg.GROUPS || []).slice(0, 7).forEach((grp, i) => {
         const flip = i === 5; // 한 모둠은 실험 1이 반대로 나온 것처럼
         const base = flip ? '바깥쪽' : '안쪽', other = flip ? '안쪽' : '바깥쪽';
-        const d1 = rnd(1.5, 2.6), d4 = rnd(3.0, 4.2), d5 = rnd(4.6, 6.4);
         all[cls + '|' + grp] = {
           cls, grp, status: i < 5 ? '제출' : '작성 중', members: '',
           pred: ['안쪽으로 조금 움직일 것 같다', '반대로 움직일 것 같다', '반대로 움직일 것 같다', '더 많이 움직일 것 같다', '더 많이 움직일 것 같다'],
           dir: [base, other, i === 3 ? base : other, base, base],
-          dist: [d1, rnd(1.5, 2.6), rnd(1.4, 2.5), d4, d5],
+          dist: [i === 4 ? 2 : 3, 2, i === 2 ? 1 : 2, 3, 3],
           same: ['같다', '같다', i === 3 ? '다르다' : '같다', '같다', i % 3 === 0 ? '다르다' : '같다'],
           amp4: 2, amp5: 2,
           reason: [

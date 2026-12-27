@@ -78,10 +78,10 @@
       <div class="chart" id="c-dir"></div>
     </div>
     <div class="card">
-      <h2>실험별 움직인 거리</h2>
-      <p class="small hide-embed" style="margin:0 0 12px;">점 하나가 모둠 하나예요. 가운데 0에서 멀수록 많이 움직였어요. 오른쪽은 거리의 평균이에요.</p>
-      <div class="legend"><span><i style="background:var(--in);border-radius:50%"></i>안쪽으로</span><span><i style="background:var(--out);border-radius:50%"></i>바깥쪽으로</span><span><i style="background:var(--none);border-radius:50%"></i>움직이지 않음</span></div>
-      <div class="chart" id="c-dist"></div>
+      <h2>실험 1과 비교한 움직인 정도</h2>
+      <p class="small hide-embed" style="margin:0 0 12px;">칸마다 그렇게 답한 모둠 수예요. 점선 아래는 실험 5를 실험 4와 비교한 결과로, 네오디뮴 자석의 효과만 볼 수 있어요.</p>
+      <div class="legend"><span><i style="background:#A9DBD0"></i>더 작게</span><span><i style="background:#4FA596"></i>비슷하게</span><span><i style="background:#0F5C50"></i>더 크게</span></div>
+      <div class="chart" id="c-size"></div>
     </div>
   </div>
 
@@ -113,7 +113,7 @@ if (EMBED) document.body.classList.add('embed'); else renderTopbar('results.html
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EXPS = ['실험 1', '실험 2', '실험 3', '실험 4', '실험 5'];
-const EXP_SUB = ['전류 흐르게', '전류 방향 반대로', '자석 극 반대로', '전류 세게', '네오디뮴 자석'];
+const EXP_SUB = ['전류 흐르게', '전류 방향 반대로', '자석 극 반대로', '전압 1→2 V', '네오디뮴 자석'];
 const DIRK = [['안쪽', 'var(--in)', '안쪽으로'], ['바깥쪽', 'var(--out)', '바깥쪽으로'], ['움직이지 않음', 'var(--none)', '움직이지 않음']];
 const QUIZ_ANSWER = ['○', '×', '○', '×'];
 const QUIZ = ['자기장 속 코일에 전류가 흐르면 힘을 받는다 (○)', '전류 방향을 바꿔도 힘의 방향은 그대로다 (×)', '자기장이 셀수록 힘이 커진다 (○)', '전류를 세게 하면 힘이 작아진다 (×)'];
@@ -121,8 +121,8 @@ const REASON = [
   '추리 1. 실험 1에서 전기 그네가 움직인 까닭은?',
   '추리 2. 그네가 움직이는 방향을 바꾸는 요인 두 가지',
   '추리 3. 전류의 방향과 자석의 극을 둘 다 바꾸면?',
-  '추리 4. 그네가 움직이는 크기를 크게 하는 요인 두 가지',
-  '추리 5. 실험 5에서 전류를 실험 4와 같게 맞춘 까닭',
+  '추리 4. 그네가 움직이는 정도를 크게 하는 요인 두 가지',
+  '추리 5. 실험 5에서 전압을 실험 4와 같은 2 V로 맞춘 까닭',
   '추리 6. 전동기 속 코일이 계속 돌아가는 까닭',
 ];
 const grpNo = (g) => parseInt(g, 10) || 99;
@@ -185,53 +185,34 @@ function drawDir() {
   bindTips(box);
 }
 
-// ---- 2. 거리: 점 그래프 (가운데 0, 오른쪽 안쪽 / 왼쪽 바깥쪽)
-function drawDist() {
-  const box = $('c-dist');
-  const pts = [];
-  data.forEach((r) => (r.dir || []).forEach((d, i) => {
-    const v = Number(r.dist && r.dist[i]);
-    if (!d || r.dist[i] === '' || r.dist[i] == null || isNaN(v)) return;
-    pts.push({ i, g: r.grp, d, v, sx: d === '안쪽' ? v : d === '바깥쪽' ? -v : 0 });
-  }));
-  if (!pts.length) { box.innerHTML = '<div class="empty">아직 기록된 거리가 없어요.</div>'; return; }
-  const w = W(box), L = 110 * fs, R = 86 * fs, rowH = 46 * fs, top = 22 * fs, F = 14 * fs;
-  const h = top + rowH * 5 + 26 * fs;
-  const max = Math.max(2, Math.ceil(Math.max(...pts.map((p) => Math.abs(p.sx)))));
-  const pw = w - L - R, cx = L + pw / 2, sc = (pw / 2 - 10) / max;
-  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="실험별 움직인 거리">';
-  s += '<text x="' + (L + 4) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" fill="#4A5568">◀ 바깥쪽</text><text x="' + (L + pw - 4) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="end" fill="#4A5568">안쪽 ▶</text>';
-  s += '<text x="' + (w - 2) + '" y="' + (12 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="end" fill="#4A5568">평균 거리</text>';
-  const step = max > 8 ? 2 : 1;
-  for (let k = -max; k <= max; k += step) {
-    const x = cx + k * sc;
-    s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (top + rowH * 5) + '" stroke="' + (k === 0 ? '#8A8F98' : '#ECEAE3') + '" stroke-width="' + (k === 0 ? 1.5 : 1) + '"/>';
-    s += '<text x="' + x + '" y="' + (top + rowH * 5 + 18 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="middle" fill="#8A8F98">' + Math.abs(k) + '</text>';
-  }
-  s += '<text x="' + (L + pw) + '" y="' + (top + rowH * 5 + 18 * fs) + '" dx="' + (10 * fs) + '" font-size="' + (12 * fs) + '" fill="#8A8F98">cm</text>';
-  EXPS.forEach((ex, i) => {
-    const yc = top + i * rowH + rowH / 2;
-    s += '<text x="0" y="' + (yc - 2 * fs) + '" font-size="' + F + '" font-weight="700" fill="#14213D" dominant-baseline="middle">' + ex + '</text>';
-    s += '<text x="0" y="' + (yc + 13 * fs) + '" font-size="' + (11 * fs) + '" fill="#4A5568" dominant-baseline="middle">' + EXP_SUB[i] + '</text>';
-    const row = pts.filter((p) => p.i === i).sort((a, b) => a.sx - b.sx);
-    // 겹치는 점은 위아래로 살짝 비켜 놓기
-    const placed = [];
-    row.forEach((p) => {
-      const x = cx + p.sx * sc;
-      let k = 0; while (placed.some((q) => Math.abs(q.x - x) < 15 * fs && q.k === k)) k = k <= 0 ? -k + 1 : -k;
-      placed.push({ x, k });
-      const y = yc + k * 9 * fs;
-      const col = p.d === '안쪽' ? 'var(--in)' : p.d === '바깥쪽' ? 'var(--out)' : 'var(--none)';
-      s += '<g class="hit" tabindex="0" data-tip="<b>' + esc(p.g) + '</b> · ' + ex + '<br>' + (p.d === '움직이지 않음' ? '움직이지 않음' : p.d + '으로 ' + p.v + ' cm') + '">' +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + (14 * fs) + '" fill="transparent"/>' +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + (6.5 * fs) + '" fill="' + col + '" stroke="#fff" stroke-width="2"/></g>';
+// ---- 2. 움직인 정도: 실험 1과 비교한 모둠 수 막대 (마지막 줄은 실험 5를 실험 4와 비교)
+const SIZEK = [['1', '#A9DBD0', '더 작게', '#14213D'], ['2', '#4FA596', '비슷하게', '#14213D'], ['3', '#0F5C50', '더 크게', '#fff']];
+const sizeOf = (r, k) => { const v = r.dist && r.dist[k]; return v === '' || v == null ? '' : String(v); };
+function drawSize() {
+  const box = $('c-size');
+  const n = data.length;
+  if (!data.some((r) => [0, 1, 2, 3, 4].some((k) => SIZEK.some((z) => z[0] === sizeOf(r, k))))) { box.innerHTML = '<div class="empty">아직 기록된 움직인 정도가 없어요.</div>'; return; }
+  const rows = [[1, '실험 2', EXP_SUB[1]], [2, '실험 3', EXP_SUB[2]], [3, '실험 4', EXP_SUB[3]], [4, '실험 5', EXP_SUB[4]], [0, '실험 5', '실험 4와 비교하면']];
+  const w = W(box), L = 124 * fs, R = 40 * fs, rowH = 46 * fs, barH = 28 * fs, top = 4, h = top + rowH * 5 + 26 * fs;
+  const unit = (w - L - R) / n, step = n > 10 ? 5 : n > 5 ? 2 : 1, by = top + rowH * 5;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="실험 1과 비교한 움직인 정도, 모둠 수">';
+  for (let k = 0; k <= n; k += step) { const x = L + k * unit; s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + by + '" stroke="#ECEAE3"/><text x="' + x + '" y="' + (by + 18 * fs) + '" font-size="' + (12 * fs) + '" text-anchor="middle" fill="#8A8F98">' + k + '</text>'; }
+  s += '<text x="' + (w - R + 8 * fs) + '" y="' + (by + 18 * fs) + '" font-size="' + (12 * fs) + '" fill="#8A8F98">모둠</text>';
+  s += '<line x1="0" x2="' + (w - R) + '" y1="' + (top + rowH * 4) + '" y2="' + (top + rowH * 4) + '" stroke="#8A8F98" stroke-dasharray="4 4"/>';
+  rows.forEach(([k, name, sub], i) => {
+    const y = top + i * rowH + (rowH - barH) / 2;
+    s += '<text x="0" y="' + (y + barH / 2 - 2 * fs) + '" font-size="' + (14 * fs) + '" font-weight="700" fill="#14213D" dominant-baseline="middle">' + name + '</text>';
+    s += '<text x="0" y="' + (y + barH / 2 + 13 * fs) + '" font-size="' + (11 * fs) + '" fill="#4A5568" dominant-baseline="middle">' + sub + '</text>';
+    let x = L;
+    SIZEK.forEach(([v, col, label, ink]) => {
+      const gs = data.filter((r) => sizeOf(r, k) === v).map((r) => r.grp);
+      if (!gs.length) return;
+      const bw = gs.length * unit, ww = Math.max(1, bw - 2);
+      s += '<g class="hit" tabindex="0" data-tip="<b>' + name + ' · 실험 ' + (k ? 1 : 4) + '과 비교: ' + label + ' ' + gs.length + '모둠</b><br>' + esc(gs.join(', ')) + '"><rect x="' + x + '" y="' + y + '" width="' + ww + '" height="' + barH + '" rx="4" fill="' + col + '"/>' +
+        (ww > 20 * fs ? '<text x="' + (x + ww / 2) + '" y="' + (y + barH / 2) + '" font-size="' + (14 * fs) + '" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="' + ink + '">' + gs.length + '</text>' : '') + '</g>';
+      x += bw;
     });
-    if (row.length) {
-      const avg = row.reduce((a, p) => a + p.v, 0) / row.length;
-      s += '<text x="' + (w - 2) + '" y="' + yc + '" font-size="' + (14 * fs) + '" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#14213D">' + avg.toFixed(1) + ' cm</text>';
-    } else {
-      s += '<text x="' + (L + 6) + '" y="' + yc + '" font-size="' + (13 * fs) + '" dominant-baseline="central" fill="#A0A6B0">아직 기록 없음</text>';
-    }
+    if (x === L) s += '<text x="' + (L + 6) + '" y="' + (y + barH / 2) + '" font-size="' + (13 * fs) + '" dominant-baseline="central" fill="#6B7280">아직 기록 없음</text>';
   });
   box.innerHTML = s + '</svg>';
   bindTips(box);
@@ -266,16 +247,16 @@ function drawQuiz() {
 function drawTable() {
   if (!data.length) { $('table').innerHTML = '<div class="empty">아직 저장된 결과가 없어요.</div>'; return; }
   const cell = (r, i) => {
-    const d = r.dir && r.dir[i], v = r.dist && r.dist[i];
+    const d = r.dir && r.dir[i], z = i ? SIZEK.find((q) => q[0] === sizeOf(r, i)) : null, z4 = i === 4 ? SIZEK.find((q) => q[0] === sizeOf(r, 0)) : null;
     if (!d) return '<td class="miss">–</td>';
     const cls = d === '안쪽' ? 'dir-in' : d === '바깥쪽' ? 'dir-out' : 'dir-none';
     const arrow = d === '안쪽' ? '안쪽 ▶' : d === '바깥쪽' ? '◀ 바깥쪽' : '정지';
-    return '<td><span class="' + cls + '">' + arrow + '</span>' + (v !== '' && v != null && d !== '움직이지 않음' ? ' ' + v + ' cm' : '') + (r.same && r.same[i] === '다르다' ? ' <span title="예측과 다름">≠</span>' : '') + '</td>';
+    return '<td><span class="' + cls + '">' + arrow + '</span>' + (z ? '<br>' + z[2] : i ? '' : '<br>기준') + (z4 ? ' <span class="small">(실험 4 대비 ' + z4[2] + ')</span>' : '') + (r.same && r.same[i] === '다르다' ? ' <span title="예측과 다름">≠</span>' : '') + '</td>';
   };
-  $('table').innerHTML = '<table class="t"><thead><tr><th>모둠</th>' + EXPS.map((e) => '<th>' + e + '</th>').join('') + '<th>전류 4 / 5</th><th>상태</th></tr></thead><tbody>' +
+  $('table').innerHTML = '<table class="t"><thead><tr><th>모둠</th>' + EXPS.map((e) => '<th>' + e + '</th>').join('') + '<th>전압 4 / 5</th><th>상태</th></tr></thead><tbody>' +
     data.map((r) => '<tr><td><b>' + esc(r.grp) + '</b></td>' + EXPS.map((_, i) => cell(r, i)).join('') +
-      '<td>' + (r.amp4 !== '' && r.amp4 != null ? r.amp4 : '–') + ' / ' + (r.amp5 !== '' && r.amp5 != null ? r.amp5 : '–') + ' A</td><td>' + esc(r.status || '작성 중') + '</td></tr>').join('') +
-    '</tbody></table><p class="small" style="margin:8px 0 0;">≠ 표시는 예측과 결과가 달랐던 실험이에요.</p>';
+      '<td>' + (r.amp4 !== '' && r.amp4 != null ? r.amp4 : '–') + ' / ' + (r.amp5 !== '' && r.amp5 != null ? r.amp5 : '–') + ' V</td><td>' + esc(r.status || '작성 중') + '</td></tr>').join('') +
+    '</tbody></table><p class="small" style="margin:8px 0 0;">움직인 정도는 실험 1을 기준으로 비교한 것이에요. ≠ 표시는 예측과 결과가 달랐던 실험이에요.</p>';
 }
 
 // ---- 추리 답
@@ -289,7 +270,7 @@ function drawAnswers() {
 }
 $('qtabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { qi = +b.dataset.i; drawAnswers(); } });
 
-function drawAll() { drawDir(); drawDist(); if (!EMBED) { drawTable(); drawQuiz(); drawAnswers(); } }
+function drawAll() { drawDir(); drawSize(); if (!EMBED) { drawTable(); drawQuiz(); drawAnswers(); } }
 
 // ---- 불러오기
 let cls = q.get('cls') || C.DEFAULT_CLASS || C.CLASSES[0];

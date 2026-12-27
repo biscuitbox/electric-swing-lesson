@@ -35,9 +35,11 @@ function headers_() {
   const h = ['저장 시각', '상태', '반', '모둠', '조원'];
   for (let i = 1; i <= N_EXP; i++) h.push('예측 ' + i);
   for (let i = 1; i <= N_EXP; i++) h.push('방향 ' + i);
-  for (let i = 1; i <= N_EXP; i++) h.push('거리 ' + i + ' (cm)');
+  // 움직인 정도: 1 더 작게, 2 비슷하게, 3 더 크게
+  h.push('정도 5 (4와 비교)');
+  for (let i = 2; i <= N_EXP; i++) h.push('정도 ' + i + ' (1과 비교)');
   for (let i = 1; i <= N_EXP; i++) h.push('예측 일치 ' + i);
-  h.push('전류 4 (A)', '전류 5 (A)');
+  h.push('전압 4 (V)', '전압 5 (V)');
   for (let i = 1; i <= N_REASON; i++) h.push('추리 ' + i);
   for (let i = 1; i <= N_QUIZ; i++) h.push('확인 ' + i);
   h.push('확인 점수');
