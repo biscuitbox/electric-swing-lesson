@@ -565,7 +565,9 @@ window.W = {
           r[k].setAttribute('d', d); r[k + '-flow'].setAttribute('d', d);
           r[k].style.strokeDashoffset = (1 - wireIn).toFixed(3);
           r[k + '-flow'].style.opacity = on;
-          r[k + '-flow'].style.strokeDashoffset = (-(t * 80) % 27).toFixed(1);
+          // each path runs from its clip to the swing: current leaves (+) along the wire clipped there and comes back to (−) along the other
+          const onPlus = (k === 'wa') === (swap < 0.5);
+          r[k + '-flow'].style.strokeDashoffset = ((onPlus ? -1 : 1) * ((t * 80) % 27)).toFixed(1);
         });
         r.btn.setAttribute('transform', 'translate(0 ' + (7 * on).toFixed(1) + ')');
         r.dial.setAttribute('transform', 'translate(' + f(dialPt[0]) + ' ' + f(dialPt[1]) + ') rotate(' + (-110 + 220 * dial).toFixed(1) + ')');
